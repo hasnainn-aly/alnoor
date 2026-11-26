@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Submitted Records - AL-NOOR{% endblock %}
+
+{% block page_title %}<span>Fee Submitted Rec</span>{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --aqua-blue: #0d9488; 
+        --aqua-blue-dark: #0f766e;
+        --light-green: #10b981; 
+        --light-green-dark: #059669;
+        --dot-pattern: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+        --dot-size: 16px 16px;
+        --input-bg-solid: #ffffff; 
+    }
+
+    [data-theme="dark"] { --input-bg-solid: #283548; }
+
+    .record-container { max-width: 1000px; margin: 0 auto; }
+
+    .main-card {
+        border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden;
+        box-shadow: var(--card-shadow-hover); background: var(--bg-secondary);
+    }
+
+    .card-header-custom {
+        background-color: var(--aqua-blue);
+        background-image: var(--dot-pattern);
+        background-size: var(--dot-size);
+        padding: 20px 24px; border: none;
+        border-bottom: 4px solid var(--aqua-blue-dark);
+    }
+    .card-header-custom h4 { font-weight: 700; letter-spacing: 0.5px; margin: 0; font-size: 18px; }
+    .card-header-custom .btn-light { border-radius: 20px; padding: 8px 18px; font-weight: 600; transition: all 0.2s ease; color: var(--aqua-blue-dark); }
+    .card-header-custom .btn-light:hover { background: #ffffff; transform: scale(1.02); }
+
+    .card-body-custom { padding: 24px; background: var(--bg-secondary); }
+
+    /* Month Dropdown Button */
+    .month-toggle-btn { 
+        display: flex; align-items: center; gap: 8px; background-color: var(--aqua-blue); color: white; 
+        padding: 10px 20px; border: none; border-radius: 20px; font-weight: 600; font-size: 14px; 
+        cursor: pointer; transition: background 0.2s ease; box-shadow: 0 2px 5px rgba(13, 148, 136, 0.2);
+    }
+    .month-toggle-btn:hover { background-color: var(--aqua-blue-dark); color: white; }
+    
+    .month-dropdown-menu { 
+        width: 320px; background: var(--bg-secondary); border: 1px solid var(--border-color); 
+        border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+    }
+    .month-dropdown-menu h6 { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; }
+    .month-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .month-chip { 
+        display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 20px; 
+        border: 1px solid var(--border-color); background: var(--bg-tertiary); cursor: pointer; font-size: 12px; font-weight: 600; 
+        color: var(--text-secondary); transition: all 0.2s ease; user-select: none;
+    }
+    .month-chip:hover { border-color: var(--light-green); color: var(--light-green); }
+    .month-chip input { display: none; }
+    .month-chip.active { background-color: var(--light-green); color: white; border-color: var(--light-green); }
+    
+    .year-select-wrapper { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .year-select-wrapper select { 
+        border-radius: 20px; border: 1px solid var(--border-color); padding: 6px 12px; font-size: 13px; 
+        background-color: var(--input-bg-solid) !important; color: var(--text-primary); cursor: pointer; 
+    }
+
+    .form-section-title {
+        font-size: 16px; font-weight: 700; color: var(--text-primary);
+        margin-bottom: 20px; padding-bottom: 10px;
+        border-bottom: 2px solid var(--aqua-blue);
+    }
+
+    .form-label { font-weight: 600; color: var(--text-primary); margin-bottom: 8px; font-size: 14px; display: block; }
+    .form-label .required { color: #e53e3e; margin-left: 4px; }
+
+    .form-control, .form-select {
+        border-radius: 20px; border: 1px solid var(--border-color);
+        padding: 12px 18px; font-size: 15px; background-color: var(--input-bg-solid) !important; color: var(--text-primary);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease; width: 100%;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--light-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background-color: var(--input-bg-solid) !important; color: var(--text-primary);
+    }
+    .input-group-text {
+        background: var(--bg-tertiary); border: 1px solid var(--border-color);
+        border-right: none; border-radius: 20px 0 0 20px; font-weight: 600; color: var(--text-secondary);
+        padding-left: 18px;
+    }
+    .input-group .form-control { border-radius: 0 20px 20px 0; }
+
+    .btn-submit-rec {
+        background-color: var(--light-green);
+        border: none; padding: 12px 30px;
+        border-radius: 20px; font-weight: 700; font-size: 15px; color: white; 
+        width: auto; cursor: pointer; transition: background 0.2s ease;
+    }
+    .btn-submit-rec:hover { background-color: var(--light-green-dark); color: white; }
+
+    #otherDetailsBox {
+        max-height: 0; overflow: hidden; transition: max-height 0.4s ease, margin-top 0.4s ease, opacity 0.4s ease;
+        opacity: 0; margin-top: 0;
+    }
+    #otherDetailsBox.show { max-height: 500px; margin-top: 1.5rem; opacity: 1; }
+
+    /* Summary Box */
+    .summary-card {
+        background: var(--bg-tertiary); border-radius: 20px; padding: 20px 25px;
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;
+        border-left: 6px solid var(--light-green); box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .summary-card .summary-label { font-size: 14px; color: var(--text-muted-light); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .summary-card .summary-amount { font-size: 28px; font-weight: 800; color: var(--light-green-dark); }
+
+    /* Table Styling */
+    .table-container { border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-secondary); }
+    .table-custom { margin-bottom: 0; }
+    
+    .table-custom thead th { 
+        background-color: var(--aqua-blue) !important; 
+        background-image: var(--dot-pattern) !important; 
+        background-size: var(--dot-size) !important; 
+        color: #ffffff !important; 
+        padding: 14px 15px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; border: none; white-space: nowrap; 
+    }
+    
+    .table-custom tbody td { padding: 14px 15px; vertical-align: middle; border-bottom: 1px solid var(--table-border); font-size: 14px; color: var(--text-primary); background: var(--bg-secondary); }
+    .table-custom tbody tr { transition: all 0.2s ease; background: var(--bg-secondary); }
+    .table-custom tbody tr:hover { background: var(--table-row-hover); }
+    .table-custom tbody tr:last-child td { border-bottom: none; }
+
+    .badge-office { background: #ccfbf1; color: #115e59; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-other { background: #d1fae5; color: #065f46; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    [data-theme="dark"] .badge-office { background: #134e4a; color: #5eead4; }
+    [data-theme="dark"] .badge-other { background: #064e3b; color: #6ee7b7; }
+
+    .amount-text { font-weight: 700; color: var(--light-green-dark); }
+    .empty-state { padding: 50px 20px; text-align: center; }
+    .empty-state h5 { color: var(--text-secondary); font-weight: 600; margin-bottom: 5px; }
+    .empty-state p { color: var(--text-muted-light); }
+
+    .btn-outline-danger { border-radius: 20px !important; padding: 6px 16px; font-weight: 600; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .main-card { animation: fadeInUp 0.5s ease; }
+
+    @media (max-width: 768px) {
+        .card-header-custom { padding: 16px; }
+        .card-body-custom { padding: 16px; }
+        .row > div { width: 100%; margin-bottom: 12px; padding-left: 0; padding-right: 0; }
+        .row { --bs-gutter-x: 0; }
+        .form-control, .form-select { font-size: 16px; }
+        .form-actions { text-align: center; }
+        .btn-submit-rec { width: 100%; }
+        .table-custom thead th, .table-custom tbody td { padding: 10px 12px; font-size: 13px; }
+        .summary-card { padding: 15px 20px; }
+        .summary-card .summary-amount { font-size: 22px; }
+    }
+</style>
+
+<div class="record-container">
+    <div class="main-card card">
+        <div class="card-header-custom">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h4 class="text-white">Fee Submitted Records</h4>
+                    <small class="text-white-50">Log fees submitted to office or third parties</small>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a href="/" class="btn btn-light btn-sm">Dashboard</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body-custom">
+            
+            <!-- Month Selector Dropdown -->
+            <div class="dropdown mb-4">
+                <button class="month-toggle-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                    <i class="fas fa-calendar-alt"></i> Select Month - {{ selected_month }} {{ selected_year }}
+                </button>
+                <form method="GET" action="/fee_submitted" class="dropdown-menu month-dropdown-menu">
+                    <h6>Select Month to Filter</h6>
+                    <div class="month-grid">
+                        {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                        <label class="month-chip {% if m == selected_month %}active{% endif %}">
+                            <input type="radio" name="month" value="{{ m }}" {% if m == selected_month %}checked{% endif %} onchange="this.form.submit()">
+                            {{ m[:3] }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="year-select-wrapper">
+                        Year: 
+                        <select name="year" onchange="this.form.submit()">
+                            {% for y in [2024, 2025, 2026, 2027] %}
+                                <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Form Section -->
+            <div class="form-section-title">
+                Add New Submission Record
+            </div>
+
+            <form method="POST" action="/fee_submitted">
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Total Amount <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" name="amount" class="form-control" placeholder="e.g., 5000" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Paying Date <span class="required">*</span></label>
+                        <input type="date" name="paying_date" class="form-control" required>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Paid To <span class="required">*</span></label>
+                        <select name="paid_to" class="form-select" id="paidToSelect" onchange="toggleOtherDetails()" required>
+                            <option value="Office" selected>Office</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="otherDetailsBox" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Receiver Name / Details <span class="required">*</span></label>
+                        <input type="text" name="receiver_name" class="form-control" placeholder="Enter name or details of the person" id="receiverNameInput">
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-3 form-actions d-flex justify-content-end">
+                    <div class="col-12">
+                        <button type="submit" class="btn-submit-rec">Save Record</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Summary Section -->
+            <div class="summary-card mt-5">
+                <div>
+                    <div class="summary-label">Total Submitted Amount ({{ selected_month }} {{ selected_year }})</div>
+                    <div class="summary-amount">Rs. {{ total_sum|int }}</div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-container mt-4">
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Paid To</th>
+                                <th>Receiver Details</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ record.paying_date }}</td>
+                                <td class="amount-text">Rs. {{ record.amount|int }}</td>
+                                <td>
+                                    {% if record.paid_to == 'Office' %}
+                                        <span class="badge-office">Office</span>
+                                    {% else %}
+                                        <span class="badge-other">Other</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if record.paid_to == 'Other' %}
+                                        {{ record.receiver_name }}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/delete_fee_record/{{ record.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this record?')">Delete</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <h5>No Records Found for {{ selected_month }}</h5>
+                                        <p>Start by adding a submission record above.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleOtherDetails() {
+        const selectBox = document.getElementById('paidToSelect');
+        const otherBox = document.getElementById('otherDetailsBox');
+        const receiverInput = document.getElementById('receiverNameInput');
+
+        if (selectBox.value === 'Other') {
+            otherBox.classList.add('show');
+            receiverInput.setAttribute('required', 'true');
+        } else {
+            otherBox.classList.remove('show');
+            receiverInput.removeAttribute('required');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleOtherDetails();
+        const dateInput = document.querySelector('input[name="paying_date"]');
+        if (dateInput && !dateInput.value) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - School Management System{% endblock %}
+
+{% block page_title %}<span>Dashboard</span>{% endblock %}
+
+{% block content %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+    :root {
+        --pro-aqua: #0d9488;
+        --pro-aqua-dark: #0f766e;
+        --pro-green: #10b981;
+        --pro-green-dark: #059669;
+        --dot-pattern: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+        --dot-size: 16px 16px;
+        --input-bg-solid: #ffffff; 
+    }
+
+    [data-theme="dark"] { --input-bg-solid: #283548; }
+
+    .dashboard-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 20px; gap: 20px; }
+    .dashboard-title { font-weight: 700; font-size: 22px; color: var(--text-primary); margin: 0; }
+    
+    /* Bootstrap Dropdown Modifier */
+    .month-toggle-btn { 
+        display: flex; align-items: center; gap: 8px; background-color: var(--pro-aqua); color: white; 
+        padding: 10px 20px; border: none; border-radius: 20px; font-weight: 600; font-size: 14px; 
+        cursor: pointer; transition: background 0.2s ease; box-shadow: 0 2px 5px rgba(13, 148, 136, 0.2);
+    }
+    .month-toggle-btn:hover { background-color: var(--pro-aqua-dark); color: white; }
+    
+    .month-dropdown-menu { 
+        width: 320px; background: var(--bg-secondary); border: 1px solid var(--border-color); 
+        border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+    }
+    .month-dropdown-menu h6 { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; }
+    .month-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .month-chip { 
+        display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 20px; 
+        border: 1px solid var(--border-color); background: var(--bg-tertiary); cursor: pointer; font-size: 12px; font-weight: 600; 
+        color: var(--text-secondary); transition: all 0.2s ease; user-select: none;
+    }
+    .month-chip:hover { border-color: var(--pro-green); color: var(--pro-green); }
+    .month-chip input { display: none; }
+    .month-chip.active { background-color: var(--pro-green); color: white; border-color: var(--pro-green); }
+    
+    .year-select-wrapper { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .year-select-wrapper select { 
+        border-radius: 20px; border: 1px solid var(--border-color); padding: 6px 12px; font-size: 13px; 
+        background-color: var(--input-bg-solid) !important; color: var(--text-primary); cursor: pointer; 
+    }
+
+    /* ========== STATS TABLE ========== */
+    .stats-table {
+        width: 100%; max-width: 500px; margin: 0 auto 30px auto; 
+        border-collapse: separate; border-spacing: 0;
+        border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden;
+    }
+    .stats-table td { padding: 12px 18px; border-bottom: 1px solid var(--border-color); font-size: 14px; background: var(--bg-secondary); color: var(--text-primary); }
+    .stats-table tr:last-child td { border-bottom: none; }
+    .stats-table td:first-child { font-weight: 600; width: 60%; color: var(--text-secondary); }
+    .stats-table td:last-child { font-weight: 700; text-align: right; }
+    .stats-table tr:hover td { background: var(--bg-tertiary); }
+
+    .stats-table .dues-row { background: #fff5f5 !important; }
+    [data-theme="dark"] .stats-table .dues-row { background: #2d1215 !important; }
+    .stats-table .dues-row td:first-child { color: #b91c1c; }
+    .stats-table .dues-row td:last-child { color: #ef4444; font-size: 16px; font-weight: 800; }
+    [data-theme="dark"] .stats-table .dues-row td:last-child { color: #f87171; }
+
+    .stats-table .grand-total-row { background: var(--bg-tertiary) !important; }
+    .stats-table .grand-total-row td { font-weight: 900 !important; font-size: 18px; color: var(--text-primary); }
+    .stats-table .grand-total-row td:last-child { color: var(--pro-aqua-dark); }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+    .section-header h3 { font-weight: 700; font-size: 18px; color: var(--text-primary); margin: 0; }
+    .section-header .badge { background-color: var(--pro-aqua); color: white; font-weight: 600; font-size: 12px; padding: 6px 14px; border-radius: 20px; }
+
+    .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .action-buttons .btn { 
+        border-radius: 20px; padding: 8px 16px; font-weight: 600; font-size: 13px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); text-decoration: none; transition: all 0.2s ease; 
+    }
+    .action-buttons .btn:hover { background: var(--bg-tertiary); border-color: var(--pro-aqua); transform: translateY(-2px); }
+    .action-buttons .btn-primary { background-color: var(--pro-green); color: white; border-color: var(--pro-green); }
+    .action-buttons .btn-success { background-color: var(--pro-green); color: white; border-color: var(--pro-green); }
+    .action-buttons .btn:focus, .action-buttons .btn:active { box-shadow: none !important; outline: none !important; border-color: var(--pro-aqua) !important; transform: translateY(0) !important; }
+
+    .search-box { margin-bottom: 16px; }
+    .search-box .input-group { border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .search-box .input-group:focus-within { border-color: var(--pro-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+    .search-box .form-control { border: none; padding: 12px 18px; font-size: 14px; background-color: var(--input-bg-solid) !important; color: var(--text-primary); }
+    .search-box .form-control:focus { box-shadow: none; }
+    .search-box .btn-search { background-color: var(--pro-aqua); border: none; padding: 12px 24px; font-weight: 600; color: white; font-size: 14px; } 
+    .search-box .btn-search:hover { background-color: var(--pro-aqua-dark); }
+
+    .table-container { border: 1px solid var(--border-color); overflow: hidden; border-radius: 20px; }
+    .table-custom { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0; }
+    .table-custom thead th { background-color: var(--pro-aqua); background-image: var(--dot-pattern); background-size: var(--dot-size); color: white; padding: 14px 16px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border: none; white-space: nowrap; text-align: left; }
+    .table-custom thead th:last-child { text-align: center; }
+    .table-custom tbody td { padding: 14px 16px; border-bottom: 1px solid var(--table-border); font-size: 13px; color: var(--text-primary); background: var(--bg-secondary); vertical-align: middle; }
+    .table-custom tbody tr:last-child td { border-bottom: none; }
+    .table-custom tbody tr:hover td { background: var(--table-row-hover); }
+
+    /* Auto-Pulsing Dues & Additional Charges */
+    @keyframes pulseRed {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .dues-amount { 
+        font-weight: 700; color: #ef4444; padding: 4px 12px; border-radius: 20px; display: inline-block; 
+        background: #fee2e2; border: 1px solid #fecaca; 
+        animation: pulseRed 2s infinite; 
+        cursor: help;
+    }
+    
+    .no-dues { color: var(--pro-green); font-weight: 600; }
+
+    .fee-status { font-weight: 600; font-size: 11px; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+    .fee-status.paid { background: #d1fae5; color: #065f46; } .fee-status.overdue { background: #fee2e2; color: #991b1b; } .fee-status.pending { background: #fef3c7; color: #b45309; } .fee-status.partial { background: #ffedd5; color: #9a3412; } .fee-status.no_fee { background: #e2e8f0; color: #475569; }
+
+    .student-status { font-weight: 600; font-size: 12px; }
+    .student-status.active { color: var(--pro-green); } .student-status.inactive { color: #ef4444; }
+
+    .btn-action { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-decoration: none; display: inline-block; margin: 2px; border: 1px solid var(--border-color); color: var(--text-primary); background: var(--bg-secondary); transition: all 0.2s ease; cursor: pointer; }
+    .btn-action:hover { background: var(--bg-tertiary); transform: translateY(-1px); }
+    .btn-action.btn-edit { color: var(--pro-aqua-dark); border-color: #99f6e4; background: #f0fdfa; } 
+    .btn-action.btn-delete { color: #b91c1c; border-color: #fecaca; background: #fef2f2; } 
+    .btn-action.btn-pay { background-color: var(--pro-aqua); color: white; border-color: var(--pro-aqua); } 
+    .btn-action.btn-pay:hover { background-color: var(--pro-aqua-dark); border-color: var(--pro-aqua-dark); }
+    .btn-action.btn-receipt { background-color: var(--pro-green); color: white; border-color: var(--pro-green); } 
+    .btn-action.btn-receipt:hover { background-color: var(--pro-green-dark); border-color: var(--pro-green-dark); }
+    .btn-action.btn-charge { background-color: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .btn-action.btn-charge:hover { background-color: #fde68a; color: #92400e; }
+    .btn-action:focus, .btn-action:active { box-shadow: none !important; outline: none !important; transform: translateY(0) !important; }
+
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .receipt-modal { background: white; border-radius: 20px; width: 100%; max-width: 480px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; }
+    .receipt-modal-header { background-color: var(--pro-aqua); background-image: var(--dot-pattern); background-size: var(--dot-size); color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .receipt-modal-header h5 { margin: 0; font-weight: 700; font-size: 16px; }
+    .receipt-modal-close { background: none; border: none; color: white; font-size: 22px; cursor: pointer; opacity: 0.8; } 
+    .receipt-modal-body { padding: 20px; background: #f8fafc; overflow-y: auto; flex-grow: 1; }
+    .receipt-modal-footer { padding: 15px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; background: white; flex-wrap: wrap; }
+    .btn-print-receipt { background-color: var(--pro-aqua); color: white; border: none; padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 13px; cursor: pointer; } 
+    .btn-save-image { background-color: var(--pro-green); color: white; border: none; padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 13px; cursor: pointer; } 
+    .btn-close-receipt { background: #e2e8f0; border: none; padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 13px; cursor: pointer; color: #475569; } 
+
+    .receipt-content { color: #000; background: #fff; border: 1px dashed #cbd5e0; padding: 25px 20px; position: relative; overflow: hidden; font-size: 14px; line-height: 1.6; }
+    .receipt-content .receipt-center { text-align: center; }
+    .receipt-content .receipt-logo { font-size: 20px; font-weight: 900; letter-spacing: 1px; margin-bottom: 2px; color: #1e293b; }
+    .receipt-content .receipt-tagline { font-size: 12px; color: #64748b; margin-bottom: 12px; letter-spacing: 1px; }
+    .receipt-content .receipt-divider { border: none; border-top: 1px dashed #94a3b8; margin: 12px 0; }
+    .receipt-content .receipt-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .receipt-content .receipt-row .label { color: #475569; font-size: 14px; }
+    .receipt-content .receipt-row .value { font-weight: 600; text-align: right; font-size: 14px; }
+    .receipt-content .receipt-total { font-size: 18px; font-weight: 900; padding: 6px 0; }
+    .receipt-content .receipt-due { color: #ef4444; font-weight: 700; }
+    .receipt-content .receipt-paid { color: var(--pro-green-dark); font-weight: 700; }
+    .receipt-watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg); font-size: 60px; font-weight: 900; opacity: 0.05; pointer-events: none; white-space: nowrap; z-index: 0; letter-spacing: 8px; }
+    .receipt-content > * { position: relative; z-index: 1; }
+    .receipt-footer-text { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 12px; }
+
+    .receipt-history-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; border-radius: 8px; overflow: hidden; }
+    .receipt-history-table th, .receipt-history-table td { border: 1px solid #cbd5e0; padding: 8px; text-align: left; }
+    .receipt-history-table th { background-color: var(--pro-aqua); background-image: var(--dot-pattern); background-size: var(--dot-size); color: white; font-weight: 700; border-color: var(--pro-aqua-dark); text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+    .receipt-history-table tbody tr:nth-child(even) { background-color: #f8fafc; }
+
+    .empty-state { padding: 50px 20px; text-align: center; }
+    .table-footer { padding: 10px 0; font-size: 12px; color: var(--text-muted-light); text-align: center; }
+
+    .modal-content { border-radius: 20px; border: none; background: var(--bg-secondary); overflow: hidden; }
+    .modal-header { background-color: var(--pro-aqua); background-image: var(--dot-pattern); background-size: var(--dot-size); color: white; padding: 20px 25px; border-bottom: 4px solid var(--pro-aqua-dark); }
+    .modal-header .btn-close { filter: brightness(0) invert(1); opacity: 0.8; }
+    .modal-body { padding: 25px; background: var(--bg-secondary); }
+    .form-label { font-weight: 600; color: var(--text-primary); font-size: 13px; margin-bottom: 6px; display: block; }
+    .form-label .required { color: #ef4444; margin-left: 3px; }
+    .form-control, .form-select { border-radius: 20px; border: 1px solid var(--input-border); padding: 10px 18px; font-size: 14px; background-color: var(--input-bg-solid) !important; color: var(--text-primary); width: 100%; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .form-control:focus, .form-select:focus { border-color: var(--pro-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); background-color: var(--input-bg-solid) !important; color: var(--text-primary); }
+    .btn-submit-charge { background-color: var(--pro-green); border: none; padding: 12px 20px; border-radius: 20px; font-weight: 700; font-size: 15px; color: white; width: 100%; cursor: pointer; transition: background 0.2s ease; }
+    .btn-submit-charge:hover { background-color: var(--pro-green-dark); }
+
+    @media (max-width: 768px) {
+        .dashboard-header { flex-direction: column; align-items: stretch; }
+        .stats-table td { font-size: 14px !important; padding: 10px 12px !important; }
+        .section-header { flex-direction: column; gap: 12px; align-items: stretch; }
+        .action-buttons { width: 100%; gap: 8px; }
+        .action-buttons .btn { font-size: 13px !important; padding: 10px 12px !important; flex: 1 1 auto; text-align: center; }
+        .table-custom thead th, .table-custom tbody td { padding: 10px 12px; font-size: 13px; }
+        .modal-overlay { padding: 0; }
+        .receipt-modal { max-width: 100% !important; width: 100% !important; height: 100% !important; max-height: 100% !important; border-radius: 0 !important; }
+    }
+
+    @media print {
+        body * { visibility: hidden; }
+        .modal-overlay, .modal-overlay * { visibility: visible; }
+        .modal-overlay { position: absolute !important; top: 0 !important; left: 0 !important; background: white !important; padding: 0 !important; display: block !important; }
+        .receipt-modal { box-shadow: none !important; margin: 0 auto !important; max-width: 380px !important; }
+        .receipt-modal-header, .receipt-modal-footer, .receipt-modal-close { display: none !important; }
+        .receipt-modal-body { padding: 0 !important; background: white !important; max-height: none !important; overflow: visible !important; }
+    }
+</style>
+
+<div class="dashboard-header">
+    <h1 class="dashboard-title">Dashboard</h1>
+    
+    <div class="dropdown">
+        <button class="month-toggle-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+            <i class="fas fa-calendar-alt"></i> Select Month(s) - {{ selected_months|length }} Selected
+        </button>
+        <form method="GET" action="/" class="dropdown-menu month-dropdown-menu">
+            <h6>Select Month(s) to Calculate</h6>
+            <div class="month-grid">
+                {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                <label class="month-chip {% if m in selected_months %}active{% endif %}">
+                    <input type="checkbox" name="month" value="{{ m }}" {% if m in selected_months %}checked{% endif %} onchange="this.form.submit()">
+                    {{ m[:3] }}
+                </label>
+                {% endfor %}
+            </div>
+            <div class="year-select-wrapper">
+                Year: 
+                <select name="year" onchange="this.form.submit()">
+                    {% for y in [2024, 2025, 2026, 2027] %}
+                        <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<table class="stats-table">
+    <tbody>
+        <tr> <td>Total Amount ({{ selected_months|join(', ') }} {{ selected_year }})</td> <td>Rs. {{ total_expected_fee|int }}</td> </tr>
+        <tr> <td>Paid in Office/Online</td> <td id="officeOnlineAmount">Rs. {{ office_online_payments|int }}</td> </tr>
+        <tr> <td>Total Fee Submitted FTP</td> <td id="ftpAmount">Rs. {{ total_submitted|int }}</td> </tr>
+        <tr class="dues-row"> 
+            <td>Total Dues</td> 
+            <td id="manualDues">Rs. {{ pending_fee|int }}</td> 
+        </tr>
+        <tr class="grand-total-row"> <td>Grand Total</td> <td id="grandTotal">Rs. 0</td> </tr>
+    </tbody>
+</table>
+
+<div class="section-header">
+    <h3>Students Registry <span class="badge">{{ total_students }}</span></h3>
+    <div class="action-buttons">
+        <a href="/export_students" class="btn btn-success">Export to Excel</a>
+        <a href="/add_student" class="btn btn-primary">Add Student</a>
+        <a href="/tuition_corner" class="btn">Tuition Corner</a>
+        <a href="/fee_submitted" class="btn">Fee Submitted Rec</a>
+    </div>
+</div>
+
+<div class="search-box">
+    <form action="/search" method="GET">
+        <div class="input-group">
+            <input class="form-control" name="q" placeholder="Search by name, admission number, or class..." value="{{ request.args.get('q', '') }}">
+            <button class="btn-search" type="submit">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Monthly Fee</th>
+                    <th>{{ selected_months|join(', ') }} Status</th>
+                    <th>Student Status</th>
+                    <th>Due Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 5px;">{{ s.name }}</div>
+                        <a class="btn-action btn-pay" href="/fee?student={{ s.id }}">Pay</a>
+                    </td>
+                    <td>Rs. {{ s.monthly_fee|int }}</td>
+                    <td>
+                        {% if s.fee_status == 'paid' %} <span class="fee-status paid">Paid</span> {% elif s.fee_status == 'partial' %} <span class="fee-status partial">Partial</span> {% elif s.fee_status == 'overdue' %} <span class="fee-status overdue">Overdue</span> {% elif s.fee_status == 'pending' %} <span class="fee-status pending">Not Paid</span> {% elif s.fee_status == 'no_fee' %} <span class="fee-status no_fee">N/A</span> {% endif %}
+                    </td>
+                    <td>
+                        {% if s.status == 'Active' %} <span class="student-status active">Active</span> {% else %} <span class="student-status inactive">Inactive</span> {% endif %}
+                    </td>
+                    <td>
+                        {% if s.total_dues > 0 %} 
+                            <span class="dues-amount" title="This student has unpaid dues!">Rs. {{ s.total_dues|int }}</span> 
+                        {% else %} 
+                            <span class="no-dues">Rs. 0</span> 
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn-action btn-receipt" onclick="loadReceipt('{{ s.id }}')" title="View Receipt & History">Receipt</button>
+                        <button class="btn-action btn-charge" onclick="openChargeModal('{{ s.id }}', '{{ s.name }}')" title="Add Additional Charge">Charge</button>
+                        <a class="btn-action btn-edit" href="/edit/{{ s.id }}">Edit</a>
+                        <a class="btn-action btn-delete" href="/delete/{{ s.id }}" onclick="return confirm('Delete this student?');">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <h5>No Students Registered</h5>
+                            <p>Start by adding your first student to the system.</p>
+                            <a href="/add_student" class="btn-action btn-pay" style="margin-top:10px;padding:8px 20px;font-size:13px;">Add Student</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="table-footer">
+    Showing {{ students|length }} student(s) | Selected Month(s): {{ selected_months|join(', ') }} {{ selected_year }} | Last updated: {{ now.strftime('%I:%M %p') }}
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-overlay" id="receiptOverlay">
+    <div class="receipt-modal">
+        <div class="receipt-modal-header">
+            <h5>Fee Receipt & History</h5>
+            <button class="receipt-modal-close" onclick="closeReceipt()" title="Close">&times;</button>
+        </div>
+        <div class="receipt-modal-body">
+            <div class="receipt-content" id="receiptContent">
+                <div style="text-align:center; padding: 20px 0;">Loading receipt data...</div>
+            </div>
+        </div>
+        <div class="receipt-modal-footer">
+            <button class="btn-close-receipt" onclick="closeReceipt()">Close</button>
+            <button class="btn-print-receipt" onclick="printReceipt()">Print</button>
+            <button class="btn-save-image" onclick="saveReceiptAsImage()">Save Image</button>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Charge Modal -->
+<div class="modal fade" id="additionalChargeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Additional Charge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/add_additional_charge">
+                    <input type="hidden" name="student_id" id="charge_student_id">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Student Name</label>
+                        <input type="text" class="form-control" id="charge_student_name" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount (Rs.) <span class="required">*</span></label>
+                        <input type="number" name="amount" class="form-control" placeholder="e.g., 500" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Reason <span class="required">*</span></label>
+                        <input type="text" name="reason" class="form-control" placeholder="e.g., Exam Fee, Trip" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Apply To</label>
+                        <select name="apply_to" class="form-select">
+                            <option value="single">Only this student</option>
+                            <option value="all">All Active Students</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-submit-charge">Add Charge</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateGrandTotal() {
+        const officeText = document.getElementById('officeOnlineAmount').textContent.replace('Rs. ', '').replace(/,/g, '');
+        const ftpText = document.getElementById('ftpAmount').textContent.replace('Rs. ', '').replace(/,/g, '');
+        const duesText = document.getElementById('manualDues').textContent.replace('Rs. ', '').replace(/,/g, '');
+        
+        const office = parseFloat(officeText) || 0;
+        const ftp = parseFloat(ftpText) || 0;
+        const dues = parseFloat(duesText) || 0;
+        
+        const grand = office + ftp + dues;
+        document.getElementById('grandTotal').textContent = 'Rs. ' + grand.toLocaleString();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateGrandTotal();
+    });
+
+    function openChargeModal(id, name) {
+        document.getElementById('charge_student_id').value = id;
+        document.getElementById('charge_student_name').value = name;
+        var modal = new bootstrap.Modal(document.getElementById('additionalChargeModal'));
+        modal.show();
+    }
+
+    var currentReceiptStudentName = 'Student';
+
+    function loadReceipt(studentId) {
+        document.getElementById('receiptContent').innerHTML = '<div style="text-align:center; padding: 20px 0;">Loading receipt data...</div>';
+        document.getElementById('receiptOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+
+        fetch('/get_student_receipt_data/' + studentId)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'error') {
+                document.getElementById('receiptContent').innerHTML = '<p style="color:red;text-align:center;">' + data.message + '</p>';
+                return;
+            }
+
+            var s = data.student;
+            var history = data.payments;
+            var latest = data.latest_payment;
+            
+            currentReceiptStudentName = s.name.replace(/[^a-zA-Z0-9]/g, '_');
+            var monthlyFee = s.monthly_fee || 0;
+            
+            var totalCharged = data.grand_total_charged || 0;
+            var totalPaid = data.grand_total_paid || 0;
+            var totalAdditional = data.grand_total_additional || 0;
+            
+            // Calculate remaining directly from the printed totals to guarantee accuracy
+            var currentRemaining = Math.max(0, totalCharged - totalPaid);
+
+            var historyHTML = '<table class="receipt-history-table"><thead><tr><th>Date</th><th>Description</th><th>Mode</th><th>Paid Amount</th><th>Remaining</th></tr></thead><tbody>';
+            if (history.length === 0) { 
+                historyHTML += '<tr><td colspan="5" style="text-align:center;">No payments recorded yet</td></tr>'; 
+            } else {
+                var hasValidPayment = false;
+                var cumulativePaid = 0;
+                
+                history.forEach(function(p) {
+                    var paidAmount = parseFloat(p.paid_amount) || 0;
+                    // ONLY list records where an actual payment was made (ignores unpaid additional charges)
+                    if (paidAmount > 0) {
+                        hasValidPayment = true;
+                        cumulativePaid += paidAmount;
+                        
+                        // Calculate remaining after this specific payment based on the receipt's Total Amount
+                        var remainingAfterPayment = Math.max(0, totalCharged - cumulativePaid);
+                        
+                        // Format date to DD-MM-YYYY
+                        var dateParts = p.payment_date.split('-');
+                        var formattedDate = dateParts.length === 3 ? dateParts[2] + '-' + dateParts[1] + '-' + dateParts[0] : p.payment_date;
+                        
+                        historyHTML += '<tr><td>' + formattedDate + '</td><td>' + (p.description || 'Fee Payment') + '</td><td>' + (p.payment_mode || 'N/A') + '</td><td>' + paidAmount + '</td><td>' + remainingAfterPayment + '</td></tr>';
+                    }
+                });
+                if (!hasValidPayment) {
+                    historyHTML += '<tr><td colspan="5" style="text-align:center;">No payments recorded yet</td></tr>';
+                }
+            }
+            historyHTML += '</tbody></table>';
+
+            var watermarkText = currentRemaining > 0 ? 'DUE' : 'PAID';
+            var watermarkClass = currentRemaining > 0 ? 'due' : 'paid';
+            
+            var html = '';
+            html += '<div class="receipt-watermark ' + watermarkClass + '">' + watermarkText + '</div>';
+            html += '<div class="receipt-center"><div class="receipt-logo">AL NOOR PUBLIC SCHOOL</div><div class="receipt-tagline">FEE STATEMENT & RECEIPT</div></div>';
+            html += '<hr class="receipt-divider">';
+            html += '<div class="receipt-row"><span class="label">Student</span><span class="value">' + s.name + '</span></div>';
+            html += '<div class="receipt-row"><span class="label">Class</span><span class="value">' + s.class_name + '</span></div>';
+            html += '<div class="receipt-row"><span class="label">Admission No</span><span class="value">' + (s.admission_no || 'N/A') + '</span></div>';
+            html += '<div class="receipt-row"><span class="label">Father Name</span><span class="value">' + (s.father_name || 'N/A') + '</span></div>';
+            html += '<hr class="receipt-divider">';
+            
+            // --- ETHICAL BREAKDOWN ---
+            
+            // Get current month name dynamically
+            var currentMonthName = new Date().toLocaleString('default', { month: 'long' });
+            
+            // 1. Monthly Fee (Current Month)
+            html += '<div class="receipt-row"><span class="label">Monthly Fee (' + currentMonthName + ')</span><span class="value">' + monthlyFee + '</span></div>';
+            
+            // 2. Previous Dues
+            var previousDues = Math.max(0, totalCharged - monthlyFee - totalAdditional);
+            html += '<div class="receipt-row"><span class="label">Previous Dues</span><span class="value">' + previousDues + '</span></div>';
+            
+            // 3. Additional Charges
+            var additionalCharges = data.additional_charges_list || [];
+            if (additionalCharges.length > 0) {
+                additionalCharges.forEach(function(ac) {
+                    html += '<div class="receipt-row"><span class="label">Add. Charge (' + ac.reason + ')</span><span class="value">' + ac.amount + '</span></div>';
+                });
+            } else {
+                html += '<div class="receipt-row"><span class="label">Additional Charges</span><span class="value">0</span></div>';
+            }
+            
+            html += '<hr class="receipt-divider">';
+            
+            if (totalCharged === 0 && !latest) {
+                html += '<div class="receipt-row receipt-total"><span class="label">Total Amount</span><span class="value receipt-due">' + monthlyFee + '</span></div>';
+                html += '<div class="receipt-row"><span class="label">Paid Amount</span><span class="value receipt-paid">0</span></div>';
+                html += '<div class="receipt-row receipt-total"><span class="label">Remainings</span><span class="value receipt-due">' + monthlyFee + '</span></div>';
+            } else {
+                html += '<div class="receipt-row receipt-total"><span class="label">Total Amount</span><span class="value">' + totalCharged + '</span></div>';
+                html += '<div class="receipt-row"><span class="label">Paid Amount</span><span class="value receipt-paid">' + totalPaid + '</span></div>';
+                html += '<div class="receipt-row receipt-total"><span class="label">Remainings</span><span class="value ' + (currentRemaining > 0 ? 'receipt-due' : 'receipt-paid') + '">' + currentRemaining + '</span></div>';
+            }
+            html += '<hr class="receipt-divider"><h4 style="margin: 5px 0; font-size: 15px; text-align: center; text-decoration: underline;">Payment History</h4>' + historyHTML;
+
+            var today = new Date();
+            var dateStr = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            var timeStr = today.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            html += '<div class="receipt-footer-text">Generated on ' + dateStr + ' at ' + timeStr + '<br>AL NOOR PUBLIC SCHOOL<br>This is a computer-generated receipt</div>';
+
+            document.getElementById('receiptContent').innerHTML = html;
+        })
+        .catch(error => {
+            document.getElementById('receiptContent').innerHTML = '<p style="color:red;text-align:center;">Failed to load data. Check console.</p>';
+            console.error('Error fetching receipt:', error);
+        });
+    }
+
+    function closeReceipt() {
+        document.getElementById('receiptOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function printReceipt() { window.print(); }
+
+    function saveReceiptAsImage() {
+        var element = document.getElementById('receiptContent');
+        var btn = event.target;
+        var originalText = btn.innerHTML;
+        btn.innerHTML = "Saving..."; btn.disabled = true;
+        var originalBorder = element.style.border; element.style.border = 'none';
+
+        html2canvas(element, { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function(canvas) {
+            element.style.border = originalBorder;
+            var link = document.createElement('a');
+            link.download = 'Receipt_' + currentReceiptStudentName + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            btn.innerHTML = originalText; btn.disabled = false;
+        }).catch(function(err) {
+            console.error("Image Save Error:", err); alert("Failed to save image. Check console.");
+            element.style.border = originalBorder; btn.innerHTML = originalText; btn.disabled = false;
+        });
+    }
+
+    document.getElementById('receiptOverlay').addEventListener('click', function(e) { if (e.target === this) closeReceipt(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && document.getElementById('receiptOverlay').classList.contains('active')) { closeReceipt(); } });
+</script>
+
+{% endblock %}

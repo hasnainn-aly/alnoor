@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}Manage Teachers{% endblock %}
+{% block page_title %}<span>Manage Staff</span>{% endblock %}
+{% block content %}
+
+<style>
+    :root {
+        --pro-aqua: #0d9488;
+        --pro-aqua-dark: #0f766e;
+        --pro-green: #10b981;
+        --pro-green-dark: #059669;
+        
+        /* White dots pattern */
+        --dot-pattern: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+        --dot-size: 16px 16px;
+    }
+
+    .teachers-container { max-width: 1200px; margin: 0 auto; }
+
+    .form-card, .table-card {
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow-hover);
+        height: 100%;
+        background: var(--bg-secondary);
+    }
+
+    .card-header-form, .card-header-table {
+        background-color: var(--pro-aqua);
+        background-image: var(--dot-pattern);
+        background-size: var(--dot-size);
+        padding: 20px 25px;
+        border: none;
+        border-bottom: 4px solid var(--pro-aqua-dark);
+    }
+
+    .card-header-form h5, .card-header-table h5 { font-weight: 700; font-size: 18px; margin: 0; }
+    .card-header-table .btn-success { 
+        background-color: var(--pro-green); 
+        border: none; 
+        border-radius: 20px; 
+        padding: 6px 18px; 
+        font-weight: 600; 
+        font-size: 13px;
+        color: white;
+    }
+    .card-header-table .btn-success:hover { background-color: var(--pro-green-dark); }
+
+    .card-body-form, .card-body-table { padding: 25px; background: var(--bg-secondary); }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .form-label .required { color: #ef4444; margin-left: 3px; }
+
+    .form-control {
+        border-radius: 20px;
+        border: 1px solid var(--input-border);
+        padding: 10px 18px;
+        font-size: 14px;
+        background: var(--input-bg);
+        color: var(--text-primary);
+        width: 100%;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--pro-green);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background: var(--input-bg);
+        color: var(--text-primary);
+    }
+
+    .input-group-text {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--input-border);
+        border-right: none;
+        border-radius: 20px 0 0 20px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 13px;
+        padding-left: 18px;
+    }
+
+    .input-group .form-control { border-radius: 0 20px 20px 0; }
+
+    .btn-save {
+        background-color: var(--pro-green);
+        border: none;
+        padding: 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 15px;
+        color: white;
+        width: 100%;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .btn-save:hover { background-color: var(--pro-green-dark); }
+
+    .table-custom { margin-bottom: 0; }
+
+    .table-custom thead {
+        background-color: var(--pro-aqua);
+        background-image: var(--dot-pattern);
+        background-size: var(--dot-size);
+        color: white;
+    }
+
+    .table-custom thead th {
+        padding: 14px 18px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: white;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .table-custom tbody td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--table-border);
+        font-size: 14px;
+        color: var(--text-primary);
+    }
+
+    .table-custom tbody tr { background: var(--bg-secondary); transition: background 0.2s ease; }
+    .table-custom tbody tr:hover { background: var(--table-row-hover); }
+    .table-custom tbody tr:last-child td { border-bottom: none; }
+
+    .teacher-id {
+        font-family: 'Courier New', monospace;
+        font-weight: 700;
+        color: var(--pro-green-dark);
+        font-size: 13px;
+        background: var(--alert-success-bg);
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .teacher-name { font-weight: 700; color: var(--text-primary); }
+
+    .designation-badge {
+        background: var(--alert-info-bg);
+        color: var(--pro-aqua-dark);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .salary-amount { font-weight: 700; color: var(--pro-green-dark); font-size: 15px; }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-badge.active { background: #d1fae5; color: #065f46; }
+    .status-badge.inactive { background: #fee2e2; color: #991b1b; }
+
+    .btn-action {
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 0 2px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-action.btn-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .btn-action.btn-edit:hover { background: #fde68a; color: #92400e; }
+    
+    .btn-action.btn-pay { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .btn-action.btn-pay:hover { background: #a7f3d0; color: #064e3b; }
+    
+    .btn-action.btn-delete { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-action.btn-delete:hover { background: #fecaca; color: #7f1d1d; }
+
+    .empty-state { padding: 50px 20px; text-align: center; }
+    .empty-state i { font-size: 40px; color: #94a3b8; margin-bottom: 15px; }
+    [data-theme="dark"] .empty-state i { color: #475569; }
+    .empty-state h5 { color: var(--text-secondary); font-weight: 600; margin-bottom: 5px; }
+    .empty-state p { color: var(--text-muted-light); font-size: 14px; }
+
+    @media (max-width: 768px) {
+        .card-header-form, .card-header-table { padding: 16px 20px; }
+        .card-body-form, .card-body-table { padding: 20px; }
+        .table-custom thead th, .table-custom tbody td { padding: 10px 12px; font-size: 13px; }
+    }
+</style>
+
+<div class="teachers-container">
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <div class="form-card card">
+                <div class="card-header-form">
+                    <h5 class="text-white">Register Teacher</h5>
+                    <small class="text-white-50">Add new staff member</small>
+                </div>
+                <div class="card-body-form">
+                    <form method="POST" action="/teachers">
+                        <div class="mb-3">
+                            <label class="form-label">Teacher ID <span class="required">*</span></label>
+                            <input type="text" name="teacher_id" class="form-control" placeholder="e.g., T-2026-001" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Full Name <span class="required">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="Enter teacher's full name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                <input type="text" name="phone" class="form-control" placeholder="e.g., 03XX-XXXXXXX">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                <input type="email" name="email" class="form-control" placeholder="teacher@school.com">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Designation <span class="required">*</span></label>
+                            <input type="text" name="designation" class="form-control" placeholder="e.g., Senior Science Teacher" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Monthly Salary (Rs.) <span class="required">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-rupee-sign"></i></span>
+                                <input type="number" name="monthly_salary" class="form-control" placeholder="Enter salary amount" min="0" step="500" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-save">Save Teacher Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="table-card card">
+                <div class="card-header-table d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h5 class="text-white">Staff Directory</h5>
+                        <small class="text-white-50">{{ teachers|length }} staff member(s) registered</small>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        <a href="/pay_salary" class="btn btn-success btn-sm">Disburse Salary</a>
+                    </div>
+                </div>
+                <div class="card-body-table">
+                    <div class="table-responsive">
+                        <table class="table table-custom">
+                            <thead>
+                                <tr><th>ID</th><th>Name</th><th>Designation</th><th>Salary</th><th>Phone</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for t in teachers %}
+                                <tr>
+                                    <td><span class="teacher-id">{{ t.teacher_id }}</span></td>
+                                    <td>
+                                        <div class="teacher-name">{{ t.name }}</div>
+                                        {% if t.email %}<div style="font-size:12px;color:var(--text-muted-light);"><i class="fas fa-envelope me-1"></i>{{ t.email }}</div>{% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="designation-badge">{{ t.designation }}</span><br>
+                                        <span class="status-badge {% if t.status == 'Active' %}active{% else %}inactive{% endif %} mt-1 d-inline-block">{{ t.status if t.status else 'Active' }}</span>
+                                    </td>
+                                    <td><span class="salary-amount">Rs. {{ t.monthly_salary }}</span></td>
+                                    <td>{% if t.phone %}<span style="font-size:13px;color:var(--text-muted-light);"><i class="fas fa-phone me-1"></i>{{ t.phone }}</span>{% else %}<span style="font-size:13px;color:var(--text-muted-light);">—</span>{% endif %}</td>
+                                    <td>
+                                        <a href="/pay_salary?teacher={{ t.id }}" class="btn-action btn-pay" title="Pay Salary">Pay</a>
+                                        <a href="#" class="btn-action btn-edit" onclick="alert('Coming soon!')">Edit</a>
+                                        <a href="#" class="btn-action btn-delete" onclick="return confirm('Delete this teacher?')">Delete</a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="6"><div class="empty-state"><i class="fas fa-chalkboard-teacher"></i><h5>No Staff Members</h5><p>Add your first teacher using the form.</p></div></td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const teacherIdInput = document.querySelector('input[name="teacher_id"]');
+        if (teacherIdInput && !teacherIdInput.value) {
+            const year = new Date().getFullYear();
+            const count = document.querySelectorAll('tbody tr').length + 1;
+            teacherIdInput.placeholder = `e.g., T-${year}-${String(count).padStart(3, '0')}`;
+        }
+    });
+
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const requiredFields = this.querySelectorAll('[required]');
+        let isValid = true;
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) { 
+                field.style.borderColor = '#ef4444'; 
+                isValid = false; 
+            } else { 
+                field.style.borderColor = '#10b981'; 
+            }
+        });
+        if (!isValid) { e.preventDefault(); alert('⚠️ Please fill in all required fields.'); }
+    });
+
+    document.querySelectorAll('.form-control').forEach(field => {
+        field.addEventListener('input', function() { this.style.borderColor = ''; });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% block title %}Tuition Corner - AL-NOOR{% endblock %}
+{% block page_title %}<span>Tuition Corner</span>{% endblock %}
+{% block content %}
+
+<style>
+    :root {
+        --pro-aqua: #0d9488;
+        --pro-aqua-dark: #0f766e;
+        --pro-green: #10b981;
+        --pro-green-dark: #059669;
+        --dot-pattern: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+        --dot-size: 16px 16px;
+        --input-bg-solid: #ffffff; 
+    }
+
+    [data-theme="dark"] { --input-bg-solid: #283548; }
+
+    .tuition-container { max-width: 1200px; margin: 0 auto; }
+
+    .table-card {
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow-hover);
+        background: var(--bg-secondary);
+    }
+
+    .card-header-custom {
+        background-color: var(--pro-aqua);
+        background-image: var(--dot-pattern);
+        background-size: var(--dot-size);
+        padding: 20px 25px;
+        border-bottom: 4px solid var(--pro-aqua-dark);
+    }
+
+    .card-header-custom h5 { font-weight: 700; font-size: 18px; margin: 0; }
+    .card-header-custom .btn-add { 
+        background-color: var(--pro-green); border: none; color: white; 
+        border-radius: 20px; padding: 8px 18px; font-weight: 600; font-size: 13px; 
+        transition: background 0.2s ease;
+    }
+    .card-header-custom .btn-add:hover { background-color: var(--pro-green-dark); }
+
+    .card-body-custom { padding: 25px; background: var(--bg-secondary); }
+
+    /* Bootstrap Dropdown Modifier */
+    .month-toggle-btn { 
+        display: flex; align-items: center; gap: 8px; background-color: var(--pro-aqua); color: white; 
+        padding: 10px 20px; border: none; border-radius: 20px; font-weight: 600; font-size: 14px; 
+        cursor: pointer; transition: background 0.2s ease; box-shadow: 0 2px 5px rgba(13, 148, 136, 0.2);
+    }
+    .month-toggle-btn:hover { background-color: var(--pro-aqua-dark); color: white; }
+    
+    .month-dropdown-menu { 
+        width: 320px; background: var(--bg-secondary); border: 1px solid var(--border-color); 
+        border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+    }
+    .month-dropdown-menu h6 { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; }
+    .month-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .month-chip { 
+        display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 20px; 
+        border: 1px solid var(--border-color); background: var(--bg-tertiary); cursor: pointer; font-size: 12px; font-weight: 600; 
+        color: var(--text-secondary); transition: all 0.2s ease; user-select: none;
+    }
+    .month-chip:hover { border-color: var(--pro-green); color: var(--pro-green); }
+    .month-chip input { display: none; }
+    .month-chip.active { background-color: var(--pro-green); color: white; border-color: var(--pro-green); }
+    
+    .year-select-wrapper { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .year-select-wrapper select { 
+        border-radius: 20px; border: 1px solid var(--border-color); padding: 6px 12px; font-size: 13px; 
+        background-color: var(--input-bg-solid) !important; color: var(--text-primary); cursor: pointer; 
+    }
+
+    /* Summary Box */
+    .summary-box {
+        background: var(--bg-tertiary); border-radius: 20px; padding: 18px 22px;
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+        border-left: 5px solid var(--pro-green);
+    }
+    .summary-box .label { font-size: 13px; color: var(--text-muted-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .summary-box .amount { font-size: 26px; font-weight: 800; color: var(--pro-green-dark); }
+    .summary-box .icon { font-size: 32px; color: var(--pro-green); opacity: 0.3; }
+
+    /* Table Styling - Explicit 20px Radius & Dark Mode Fixes */
+    .table-responsive { 
+        border-radius: 20px; 
+        overflow: hidden; 
+        border: 1px solid var(--border-color); 
+    }
+    
+    .table-custom { 
+        margin-bottom: 0; 
+        border-collapse: separate; 
+        border-spacing: 0; 
+    }
+    
+    .table-custom thead th { 
+        background-color: var(--pro-aqua) !important; 
+        background-image: var(--dot-pattern) !important; 
+        background-size: var(--dot-size) !important; 
+        color: white !important; 
+        padding: 14px 18px; font-weight: 700; font-size: 12px; text-transform: uppercase; border: none; white-space: nowrap; 
+        border-bottom: 1px solid var(--pro-aqua-dark);
+    }
+    
+    .table-custom tbody td { 
+        padding: 14px 18px; 
+        border-bottom: 1px solid var(--table-border); 
+        font-size: 14px; color: var(--text-primary); 
+        background-color: var(--bg-secondary) !important; /* Explicitly set background */
+    }
+    
+    .table-custom tbody tr { transition: background 0.2s ease; }
+    .table-custom tbody tr:last-child td { border-bottom: none; }
+
+    /* Explicit Dark Mode Overrides for Table Rows */
+    [data-theme="dark"] .table-responsive {
+        border-color: var(--border-color) !important;
+    }
+    [data-theme="dark"] .table-custom tbody td,
+    [data-theme="dark"] .table-custom tbody tr {
+        background-color: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
+        border-bottom-color: var(--table-border) !important;
+    }
+    [data-theme="dark"] .table-custom tbody tr:hover td {
+        background-color: var(--table-row-hover) !important;
+    }
+
+    /* Unpaid/Paid Rows Highlighting (Overrides default bg) */
+    .table-custom tbody tr.unpaid-row { background-color: #fff5f5 !important; border-left: 4px solid #ef4444; }
+    [data-theme="dark"] .table-custom tbody tr.unpaid-row { background-color: #2d1215 !important; border-left: 4px solid #f87171; }
+    .table-custom tbody tr.unpaid-row td { color: #b91c1c !important; background-color: #fff5f5 !important; }
+    [data-theme="dark"] .table-custom tbody tr.unpaid-row td { color: #f87171 !important; background-color: #2d1215 !important; }
+
+    .table-custom tbody tr.paid-row { background-color: #f0fdf4 !important; border-left: 4px solid var(--pro-green); }
+    [data-theme="dark"] .table-custom tbody tr.paid-row { background-color: #052e16 !important; border-left: 4px solid var(--pro-green); }
+    [data-theme="dark"] .table-custom tbody tr.paid-row td { background-color: #052e16 !important; color: var(--text-primary) !important; }
+
+    .student-name { font-weight: 700; }
+    .fee-amount { font-weight: 700; color: var(--pro-green-dark); }
+    .badge-yes { background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-no { background: #e2e8f0; color: #475569; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .status-unpaid { background: #fee2e2; color: #991b1b; }
+    .status-paid { background: #d1fae5; color: #065f46; }
+    .status-upcoming { background: #fef3c7; color: #b45309; }
+    .status-partial { background: #ffedd5; color: #9a3412; }
+    [data-theme="dark"] .status-partial { background: #431407; color: #fdba74; }
+
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-action { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-block; border: 1px solid var(--border-color); cursor: pointer; transition: all 0.2s; }
+    
+    .btn-pay-action { background-color: var(--pro-green); color: white; border-color: var(--pro-green); }
+    .btn-pay-action:hover { background-color: var(--pro-green-dark); color: white; }
+    
+    .btn-mark-action { background-color: var(--pro-aqua); color: white; border-color: var(--pro-aqua); }
+    .btn-mark-action:hover { background-color: var(--pro-aqua-dark); color: white; }
+    
+    .btn-delete-action { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .btn-delete-action:hover { background: #fee2e2; }
+
+    .empty-state { padding: 50px 20px; text-align: center; background: var(--bg-secondary); }
+    .empty-state h5 { color: var(--text-secondary); font-weight: 600; margin-bottom: 5px; }
+
+    .modal-content { border-radius: 20px; border: none; background: var(--bg-secondary); overflow: hidden; }
+    .modal-header { background-color: var(--pro-aqua); background-image: var(--dot-pattern); background-size: var(--dot-size); color: white; padding: 20px 25px; border-bottom: 4px solid var(--pro-aqua-dark); }
+    .modal-header .btn-close { filter: brightness(0) invert(1); opacity: 0.8; }
+    .modal-body { padding: 25px; background: var(--bg-secondary); }
+    
+    .form-label { font-weight: 600; color: var(--text-primary); font-size: 13px; margin-bottom: 6px; display: block; }
+    .form-label .required { color: #ef4444; margin-left: 3px; }
+    .form-control, .form-select {
+        border-radius: 20px; border: 1px solid var(--input-border);
+        padding: 10px 18px; font-size: 14px; background-color: var(--input-bg-solid) !important; color: var(--text-primary);
+        width: 100%; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--pro-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background-color: var(--input-bg-solid) !important; color: var(--text-primary);
+    }
+    .btn-save { background-color: var(--pro-green); border: none; padding: 12px 20px; border-radius: 20px; font-weight: 700; font-size: 15px; color: white; width: 100%; cursor: pointer; transition: background 0.2s ease; }
+    .btn-save:hover { background-color: var(--pro-green-dark); }
+
+    #siblingsBox { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, margin-top 0.4s ease, opacity 0.4s ease; opacity: 0; margin-top: 0; }
+    #siblingsBox.show { max-height: 200px; margin-top: 1rem; opacity: 1; }
+</style>
+
+<div class="tuition-container">
+    <div class="table-card card">
+        <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h5 class="text-white">Tuition Students Directory</h5>
+                <small class="text-white-50">{{ students|length }} student(s) registered</small>
+            </div>
+            <button type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addTuitionModal">
+                <i class="fas fa-plus me-1"></i> Add Student
+            </button>
+        </div>
+        <div class="card-body-custom">
+            
+            <div class="dropdown mb-4">
+                <button class="month-toggle-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                    <i class="fas fa-calendar-alt"></i> Select Month(s) - {{ selected_months|length }} Selected
+                </button>
+                <form method="GET" action="/tuition_corner" class="dropdown-menu month-dropdown-menu">
+                    <h6>Select Month(s) to Calculate</h6>
+                    <div class="month-grid">
+                        {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                        <label class="month-chip {% if m in selected_months %}active{% endif %}">
+                            <input type="checkbox" name="month" value="{{ m }}" {% if m in selected_months %}checked{% endif %} onchange="this.form.submit()">
+                            {{ m[:3] }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="year-select-wrapper">
+                        Year: 
+                        <select name="year" onchange="this.form.submit()">
+                            {% for y in [2024, 2025, 2026, 2027] %}
+                                <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <div class="summary-box">
+                <div>
+                    <div class="label">Total Expected Fee ({{ selected_months|join(', ') }} {{ selected_year }})</div>
+                    <div class="amount">Rs. {{ total_monthly_fee|int }}</div>
+                </div>
+                <div class="icon"><i class="fas fa-wallet"></i></div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Name</th>
+                            <th>Start Date</th>
+                            <th>Siblings</th>
+                            <th>Fee</th>
+                            <th>Dues</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr class="{% if s.payment_status == 'Unpaid' %}unpaid-row{% elif s.payment_status == 'Paid' %}paid-row{% elif s.payment_status == 'Partial' %}unpaid-row{% endif %}">
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <div class="student-name">{{ s.name }}</div>
+                                {% if s.has_siblings == 'Yes' %}<small class="text-muted">Siblings: {{ s.sibling_names }}</small>{% endif %}
+                            </td>
+                            <td>{{ s.start_date }}{{ 'st' if s.start_date == 1 else 'nd' if s.start_date == 2 else 'rd' if s.start_date == 3 else 'th' }}</td>
+                            <td>
+                                {% if s.has_siblings == 'Yes' %}<span class="badge-yes">Yes ({{ s.student_count }})</span>{% else %}<span class="badge-no">No</span>{% endif %}
+                            </td>
+                            <td><span class="fee-amount">Rs. {{ s.monthly_fee }}</span></td>
+                            <td>
+                                {% if s.current_dues > 0 %}
+                                    <span style="color: #ef4444; font-weight: bold;">Rs. {{ s.current_dues|int }}</span>
+                                {% else %}
+                                    <span style="color: var(--pro-green); font-weight: bold;">Rs. 0</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.payment_status == 'Unpaid' %}<span class="status-badge status-unpaid">Unpaid</span>
+                                {% elif s.payment_status == 'Paid' %}<span class="status-badge status-paid">Paid</span>
+                                {% elif s.payment_status == 'Partial' %}<span class="status-badge status-partial">Partial</span>
+                                {% else %}<span class="status-badge status-upcoming">Upcoming</span>{% endif %}
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    {% if s.payment_status == 'Unpaid' or s.payment_status == 'Partial' %}
+                                        <button type="button" class="btn-action btn-pay-action" onclick="openPayFeeModal('{{ s.id }}', '{{ s.name }}', '{{ s.monthly_fee }}', '{{ s.current_dues }}')">Pay Fee</button>
+                                        <a href="/mark_tuition_paid/{{ s.id }}?{% for m in selected_months %}month={{ m }}&{% endfor %}year={{ selected_year }}" class="btn-action btn-mark-action">Mark Paid</a>
+                                    {% endif %}
+                                    <a href="/delete_tuition/{{ s.id }}" class="btn-action btn-delete-action" onclick="return confirm('Delete this student?')">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <h5>No Tuition Students</h5>
+                                    <p>Click "Add Student" to register your first tuition student.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pay Fee Modal -->
+<div class="modal fade" id="payFeeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Collect Tuition Fee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/pay_tuition_fee" id="payFeeForm">
+                    <input type="hidden" name="student_id" id="pay_student_id">
+                    <input type="hidden" name="selected_months_str" id="pay_selected_months" value="{{ selected_months|join(',') }}">
+                    <input type="hidden" name="selected_year" id="pay_selected_year" value="{{ selected_year }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Student Name</label>
+                        <input type="text" class="form-control" id="pay_student_name" readonly>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Monthly Fee</label>
+                            <div class="input-group">
+                                <span class="input-group-text">Rs.</span>
+                                <input type="number" class="form-control" id="pay_monthly_fee" readonly>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Months Selected</label>
+                            <input type="number" class="form-control" id="pay_months_count" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Total Payable (After Previous Balance)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" class="form-control" id="pay_total_payable" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount Paid <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" class="form-control" name="amount_paid" id="pay_amount_paid" min="0" required oninput="calculateBalance()">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Balance Due</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" class="form-control" id="pay_balance_due" readonly style="font-weight: bold; color: #ef4444;">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-save">Submit Payment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Tuition Student Modal -->
+<div class="modal fade" id="addTuitionModal" tabindex="-1" aria-labelledby="addTuitionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTuitionModalLabel">Add Tuition Student</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/tuition_corner">
+                    <div class="mb-3">
+                        <label class="form-label">Student Name <span class="required">*</span></label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter full name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Monthly Fee (Rs.) <span class="required">*</span></label>
+                        <input type="number" name="monthly_fee" class="form-control" placeholder="e.g., 2000" min="0" required>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label">No. of Students <span class="required">*</span></label>
+                            <input type="number" name="student_count" class="form-control" placeholder="e.g., 1" min="1" value="1" required>
+                        </div>
+                        <div class="col-12 col-md-6 mb-3">
+                            <label class="form-label">Start of Month (Day) <span class="required">*</span></label>
+                            <select name="start_date" class="form-select" required>
+                                {% for i in range(1, 32) %}
+                                    <option value="{{ i }}" {% if i == 1 %}selected{% endif %}>{{ i }}{{ 'st' if i == 1 else 'nd' if i == 2 else 'rd' if i == 3 else 'th' }} of Month</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Has Siblings? <span class="required">*</span></label>
+                        <select name="has_siblings" class="form-select" id="siblingsSelect" onchange="toggleSiblingBox()" required>
+                            <option value="No" selected>No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div id="siblingsBox">
+                        <div class="mb-3">
+                            <label class="form-label">Name of Other Siblings <span class="required">*</span></label>
+                            <input type="text" name="sibling_names" id="siblingNamesInput" class="form-control" placeholder="e.g., Ahmed, Sara">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-save">Save Tuition Student</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPayFeeModal(id, name, fee, currentDues) {
+        document.getElementById('pay_student_id').value = id;
+        document.getElementById('pay_student_name').value = name;
+        document.getElementById('pay_monthly_fee').value = fee;
+        
+        const selectedMonthsCount = document.getElementById('pay_selected_months').value.split(',').length;
+        document.getElementById('pay_months_count').value = selectedMonthsCount;
+        
+        const basePayable = parseFloat(fee) * selectedMonthsCount;
+        const totalPayable = basePayable; 
+        
+        document.getElementById('pay_total_payable').value = totalPayable.toFixed(2);
+        
+        document.getElementById('pay_amount_paid').value = totalPayable.toFixed(2);
+        calculateBalance();
+
+        var modal = new bootstrap.Modal(document.getElementById('payFeeModal'));
+        modal.show();
+    }
+
+    function calculateBalance() {
+        const totalPayable = parseFloat(document.getElementById('pay_total_payable').value) || 0;
+        const amountPaid = parseFloat(document.getElementById('pay_amount_paid').value) || 0;
+        const balance = Math.max(0, totalPayable - amountPaid);
+        document.getElementById('pay_balance_due').value = balance.toFixed(2);
+    }
+
+    function toggleSiblingBox() {
+        const selectBox = document.getElementById('siblingsSelect');
+        const siblingBox = document.getElementById('siblingsBox');
+        const siblingInput = document.getElementById('siblingNamesInput');
+        if (selectBox.value === 'Yes') {
+            siblingBox.classList.add('show');
+            siblingInput.setAttribute('required', 'true');
+        } else {
+            siblingBox.classList.remove('show');
+            siblingInput.removeAttribute('required');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', toggleSiblingBox);
+</script>
+
+{% endblock %}

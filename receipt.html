@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Receipt - {{ payment.receipt_no }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a237e;
+            --secondary-color: #0d47a1;
+            --accent-color: #e8eaf6;
+            --gold-color: #c9a84c;
+            --success-color: #1b5e20;
+            --danger-color: #b71c1c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Print Controls */
+        .print-controls {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .print-controls .btn {
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .print-controls .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .print-controls .btn-primary { background: linear-gradient(135deg, #1a237e, #0d47a1); border: none; }
+        .print-controls .btn-success { background: linear-gradient(135deg, #1b5e20, #2e7d32); border: none; }
+
+        /* 3-Column Grid Layout */
+        .receipt-container {
+            max-width: 1200px;
+            margin: 10px auto;
+            padding: 10px 20px;
+            page-break-inside: avoid; 
+            break-inside: avoid;
+        }
+
+        .receipt-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            position: relative;
+        }
+
+        /* FIXED: Clearly Visible RED Watermark */
+        .paid-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 100px;
+            font-weight: 900;
+            color: rgba(211, 47, 47, 0.35); /* Clear Red Color */
+            pointer-events: none;
+            white-space: nowrap;
+            letter-spacing: 20px;
+            z-index: 10;
+            border: 8px solid rgba(211, 47, 47, 0.35); /* Clear Red Border */
+            padding: 10px 40px;
+            border-radius: 20px;
+        }
+
+        /* Individual Receipt Card */
+        .receipt-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+            position: relative;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Copy Type Label */
+        .copy-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 4px 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: white;
+            border-radius: 7px 7px 0 0;
+        }
+
+        .copy-label.student { background: linear-gradient(135deg, #1a237e, #0d47a1); }
+        .copy-label.office { background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+        .copy-label.bank { background: linear-gradient(135deg, #b71c1c, #c62828); }
+
+        /* Header */
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+            margin-top: 20px; /* Space for label */
+        }
+
+        .receipt-header .school-name { font-size: 15px; font-weight: 800; color: var(--primary-color); letter-spacing: 0.5px; }
+        .receipt-header .school-tagline { font-size: 8px; color: #555; line-height: 1.4; }
+        .receipt-header .receipt-title { font-size: 11px; font-weight: 700; margin-top: 2px; letter-spacing: 0.5px; }
+        
+        .receipt-divider { border: none; height: 1px; background: linear-gradient(to right, transparent, var(--primary-color), transparent); margin: 4px 0; }
+
+        /* Info Grid - Adjusted for narrow columns */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px 10px;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--primary-color);
+            font-size: 11px;
+        }
+
+        .info-item { display: flex; justify-content: space-between; padding: 1px 0; }
+        .info-item .label { font-weight: 600; color: #555; font-size: 10px; }
+        .info-item .value { font-weight: 700; color: var(--primary-color); font-size: 10px; text-align: right; }
+
+        /* Fee Table */
+        .fee-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 11px; }
+        .fee-table th { background: var(--primary-color); color: white; padding: 4px 8px; font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; }
+        .fee-table th:last-child { text-align: right; }
+        .fee-table td { padding: 3px 8px; border-bottom: 1px solid #eee; font-size: 10px; }
+        .fee-table td:last-child { text-align: right; font-weight: 600; }
+        .fee-table .total-row td { background: #e8eaf6; font-weight: 700; border-bottom: 2px solid var(--primary-color); }
+        .fee-table .paid-row td { color: #2e7d32; font-weight: 700; }
+        .fee-table .due-row td { color: #c62828; font-weight: 700; }
+        .fee-table .discount-row td { color: #c62828; }
+
+        /* Badges & Sections */
+        .multi-month-badge { display: inline-block; background: #e8eaf6; color: var(--primary-color); padding: 1px 6px; border-radius: 50px; font-size: 8px; font-weight: 600; margin: 1px; }
+        .multi-month-section { font-size: 9px; color: #555; margin-bottom: 6px; padding: 4px 8px; background: #f0f4ff; border-radius: 4px; line-height: 1.6; }
+        .amount-words { background: #f5f5f5; padding: 4px 8px; border-radius: 4px; font-size: 9px; margin-bottom: 6px; border-left: 3px solid var(--gold-color); display: inline-block; }
+        .amount-words strong { color: var(--primary-color); }
+        .remarks-section { font-size: 9px; margin-bottom: 6px; padding: 4px 8px; background: #fafafa; border-radius: 4px; }
+        .remarks-section strong { color: var(--primary-color); }
+        
+        /* Bank Details - Adjusted for narrow columns */
+        .bank-details { background: #f5f5f5; padding: 4px 8px; border-radius: 4px; margin-bottom: 6px; border: 1px solid #e0e0e0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 9px; }
+        .bank-details strong { color: var(--primary-color); }
+
+        /* Footer - Push to bottom of column */
+        .receipt-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid #e0e0e0; }
+        .footer-item { text-align: center; }
+        .footer-label { font-size: 8px; color: #888; text-transform: uppercase; }
+        .footer-line { border-top: 1px solid #333; width: 80%; margin: 4px auto 2px; }
+        .footer-text { font-size: 9px; font-weight: 600; color: #333; }
+        .footer-note { text-align: center; margin-top: 6px; font-size: 8px; color: #999; }
+
+        /* ========================================= */
+        /* PRINT STYLES - A4 LANDSCAPE */
+        /* ========================================= */
+        @page { size: A4 landscape; margin: 5mm; }
+
+        @media print {
+            body { background: white !important; padding: 0 !important; margin: 0 !important; }
+            .print-controls { display: none !important; }
+            .receipt-container { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
+            .receipt-row { gap: 6px !important; }
+            .receipt-card { border-radius: 0 !important; box-shadow: none !important; border: 1px solid #aaa !important; padding: 10px !important; }
+            .paid-watermark { font-size: 90px !important; opacity: 1 !important; border-width: 6px !important; }
+            .receipt-header .school-name { font-size: 14px !important; }
+            .receipt-header .school-tagline { font-size: 7px !important; }
+            .receipt-header .receipt-title { font-size: 10px !important; }
+            .info-grid { padding: 4px 6px !important; }
+            .info-item .label, .info-item .value { font-size: 8px !important; }
+            .fee-table th { font-size: 7px !important; padding: 2px 4px !important; }
+            .fee-table td { font-size: 8px !important; padding: 2px 4px !important; }
+            .amount-words, .remarks-section, .multi-month-section { font-size: 7px !important; }
+            .multi-month-badge { font-size: 6px !important; padding: 0 4px !important; }
+            .bank-details { font-size: 7px !important; }
+            .footer-label { font-size: 6px !important; }
+            .footer-text { font-size: 7px !important; }
+            .footer-note { font-size: 6px !important; margin-top: 4px !important; }
+        }
+
+        /* Responsive - Stack on small screens */
+        @media (max-width: 992px) {
+            .receipt-row { grid-template-columns: 1fr; }
+            .paid-watermark { font-size: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-controls">
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print me-2"></i>Print All Copies (A4 Landscape)
+        </button>
+        <button onclick="generatePDF()" class="btn btn-success">
+            <i class="fas fa-file-pdf me-2"></i>Save as PDF
+        </button>
+        <a href="/payments" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Payments
+        </a>
+    </div>
+
+    <div class="receipt-container" id="receipt-content">
+        <div class="receipt-row">
+            
+            <!-- GIANT RED PAID WATERMARK -->
+            <div class="paid-watermark">PAID</div>
+
+            <!-- ========================================= -->
+            <!-- STUDENT COPY -->
+            <!-- ========================================= -->
+            <div class="receipt-card" style="--primary-color: #1a237e;">
+                <div class="copy-label student"><i class="fas fa-user-graduate me-1"></i>Student Copy</div>
+                <div class="receipt-header">
+                    <div class="school-name"><i class="fas fa-graduation-cap me-1" style="color: #c9a84c;"></i>AL-NOOR PUBLIC SCHOOL</div>
+                    <div class="school-tagline">📍 Main Branch, Sector 4-B | 📞 +92 304 9202367</div>
+                    <hr class="receipt-divider">
+                    <div class="receipt-title" style="color: #0d47a1;"><i class="fas fa-receipt me-1"></i>FEE RECEIPT</div>
+                </div>
+
+                <div class="info-grid" style="border-left-color: #1a237e;">
+                    <div class="info-item"><span class="label">Receipt No:</span><span class="value" style="color:#1a237e">{{ payment.receipt_no }}</span></div>
+                    <div class="info-item"><span class="label">Date:</span><span class="value" style="color:#1a237e">{{ payment.payment_date }}</span></div>
+                    <div class="info-item"><span class="label">Student:</span><span class="value" style="color:#1a237e">{{ payment.student_name }}</span></div>
+                    <div class="info-item"><span class="label">Admission No:</span><span class="value" style="color:#1a237e">{{ payment.admission_no }}</span></div>
+                    <div class="info-item"><span class="label">Father's Name:</span><span class="value" style="color:#1a237e">{{ payment.father_name }}</span></div>
+                    <div class="info-item"><span class="label">Class:</span><span class="value" style="color:#1a237e">{{ payment.class_name }} {% if payment.section %}- {{ payment.section }}{% endif %}</span></div>
+                    <div class="info-item"><span class="label">Year:</span><span class="value" style="color:#1a237e">{{ payment.year }}</span></div>
+                    <div class="info-item"><span class="label">Status:</span><span class="value" style="color: #2e7d32;"><i class="fas fa-check-circle"></i> Paid</span></div>
+                </div>
+
+                <div class="multi-month-section" style="border-left: 2px solid #1a237e;">
+                    <strong>Months:</strong> 
+                    {% if payment.months_paid %}
+                        {% if payment.months_paid is string %}{{ payment.months_paid }}{% else %}
+                            {% for month in payment.months_paid %}<span class="multi-month-badge">{{ month }}</span>{% endfor %}
+                        {% endif %}
+                    {% else %}
+                        <span class="multi-month-badge">{{ payment.month }}</span>
+                    {% endif %}
+                </div>
+
+                <table class="fee-table">
+                    <thead><tr><th>Description</th><th style="text-align: right;">Rs.</th></tr></thead>
+                    <tbody>
+                        <tr><td>Base Fee {% if payment.months_count %}({{ payment.months_count }} Mo){% endif %}</td><td>{{ "%.2f"|format(payment.base_amount or payment.fee_amount or 0) }}</td></tr>
+                        {% if payment.registration_fee and payment.registration_fee|float > 0 %}<tr><td>Registration Fee</td><td>{{ "%.2f"|format(payment.registration_fee) }}</td></tr>{% endif %}
+                        {% if payment.late_fee and payment.late_fee|float > 0 %}<tr><td>Late Fee Fine</td><td>{{ "%.2f"|format(payment.late_fee) }}</td></tr>{% endif %}
+                        {% if payment.other_charges and payment.other_charges|float > 0 %}<tr><td>Other Charges</td><td>{{ "%.2f"|format(payment.other_charges) }}</td></tr>{% endif %}
+                        {% if payment.discount and payment.discount|float > 0 %}<tr class="discount-row"><td>Discount (-)</td><td>- {{ "%.2f"|format(payment.discount) }}</td></tr>{% endif %}
+                        <tr class="total-row"><td><strong>Total</strong></td><td><strong>{{ "%.2f"|format(payment.total_amount or payment.fee_amount or 0) }}</strong></td></tr>
+                        <tr class="paid-row"><td><strong>Paid</strong></td><td><strong>{{ "%.2f"|format(payment.paid_amount or 0) }}</strong></td></tr>
+                        <tr class="due-row"><td><strong>Remaining</strong></td><td><strong>{{ "%.2f"|format(payment.remaining or 0) }}</strong></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="amount-words"><strong>Words:</strong> {{ "%.2f"|format(payment.paid_amount or 0) }} Rupees Only</div>
+                
+                {% if payment.remarks or payment.payment_notes %}
+                <div class="remarks-section"><strong>Remarks:</strong> {{ payment.remarks or payment.payment_notes }}</div>
+                {% endif %}
+
+                <div class="receipt-footer">
+                    <div class="footer-item"><div class="footer-label">Generated By</div><div class="footer-line"></div><div class="footer-text">Admin</div></div>
+                    <div class="footer-item"><div class="footer-label">Student/Parent Sign</div><div class="footer-line"></div><div class="footer-text" style="color:#999;font-size:7px;">Signature</div></div>
+                </div>
+                <div class="footer-note"><i class="fas fa-check-circle me-1" style="color: #2e7d32;"></i>Keep for record</div>
+            </div>
+
+            <!-- ========================================= -->
+            <!-- OFFICE COPY -->
+            <!-- ========================================= -->
+            <div class="receipt-card" style="--primary-color: #1b5e20;">
+                <div class="copy-label office"><i class="fas fa-building me-1"></i>Office Copy</div>
+                <div class="receipt-header" style="border-bottom-color: #1b5e20;">
+                    <div class="school-name" style="color: #1b5e20;"><i class="fas fa-graduation-cap me-1" style="color: #c9a84c;"></i>AL-NOOR PUBLIC SCHOOL</div>
+                    <div class="school-tagline">📍 Main Branch, Sector 4-B | 📞 +92 304 9202367</div>
+                    <hr class="receipt-divider" style="background: linear-gradient(to right, transparent, #1b5e20, transparent);">
+                    <div class="receipt-title" style="color: #1b5e20;"><i class="fas fa-receipt me-1"></i>FEE RECEIPT</div>
+                </div>
+
+                <div class="info-grid" style="border-left-color: #1b5e20;">
+                    <div class="info-item"><span class="label">Receipt No:</span><span class="value" style="color:#1b5e20">{{ payment.receipt_no }}</span></div>
+                    <div class="info-item"><span class="label">Date:</span><span class="value" style="color:#1b5e20">{{ payment.payment_date }}</span></div>
+                    <div class="info-item"><span class="label">Student:</span><span class="value" style="color:#1b5e20">{{ payment.student_name }}</span></div>
+                    <div class="info-item"><span class="label">Admission No:</span><span class="value" style="color:#1b5e20">{{ payment.admission_no }}</span></div>
+                    <div class="info-item"><span class="label">Father's Name:</span><span class="value" style="color:#1b5e20">{{ payment.father_name }}</span></div>
+                    <div class="info-item"><span class="label">Class:</span><span class="value" style="color:#1b5e20">{{ payment.class_name }} {% if payment.section %}- {{ payment.section }}{% endif %}</span></div>
+                    <div class="info-item"><span class="label">Year:</span><span class="value" style="color:#1b5e20">{{ payment.year }}</span></div>
+                    <div class="info-item"><span class="label">Status:</span><span class="value" style="color: #2e7d32;"><i class="fas fa-check-circle"></i> Paid</span></div>
+                </div>
+
+                <div class="multi-month-section" style="border-left: 2px solid #1b5e20; background: #e8f5e9;">
+                    <strong style="color:#1b5e20">Months:</strong> 
+                    {% if payment.months_paid %}
+                        {% if payment.months_paid is string %}{{ payment.months_paid }}{% else %}
+                            {% for month in payment.months_paid %}<span class="multi-month-badge" style="background:#c8e6c9;color:#1b5e20;">{{ month }}</span>{% endfor %}
+                        {% endif %}
+                    {% else %}
+                        <span class="multi-month-badge" style="background:#c8e6c9;color:#1b5e20;">{{ payment.month }}</span>
+                    {% endif %}
+                </div>
+
+                <table class="fee-table">
+                    <thead><tr style="background:#1b5e20"><th>Description</th><th style="text-align: right;">Rs.</th></tr></thead>
+                    <tbody>
+                        <tr><td>Base Fee {% if payment.months_count %}({{ payment.months_count }} Mo){% endif %}</td><td>{{ "%.2f"|format(payment.base_amount or payment.fee_amount or 0) }}</td></tr>
+                        {% if payment.registration_fee and payment.registration_fee|float > 0 %}<tr><td>Registration Fee</td><td>{{ "%.2f"|format(payment.registration_fee) }}</td></tr>{% endif %}
+                        {% if payment.late_fee and payment.late_fee|float > 0 %}<tr><td>Late Fee Fine</td><td>{{ "%.2f"|format(payment.late_fee) }}</td></tr>{% endif %}
+                        {% if payment.other_charges and payment.other_charges|float > 0 %}<tr><td>Other Charges</td><td>{{ "%.2f"|format(payment.other_charges) }}</td></tr>{% endif %}
+                        {% if payment.discount and payment.discount|float > 0 %}<tr class="discount-row"><td>Discount (-)</td><td>- {{ "%.2f"|format(payment.discount) }}</td></tr>{% endif %}
+                        <tr class="total-row" style="background:#e8f5e9;border-color:#1b5e20"><td><strong>Total</strong></td><td><strong>{{ "%.2f"|format(payment.total_amount or payment.fee_amount or 0) }}</strong></td></tr>
+                        <tr class="paid-row"><td><strong>Paid</strong></td><td><strong>{{ "%.2f"|format(payment.paid_amount or 0) }}</strong></td></tr>
+                        <tr class="due-row"><td><strong>Remaining</strong></td><td><strong>{{ "%.2f"|format(payment.remaining or 0) }}</strong></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="amount-words" style="border-left-color: #1b5e20;"><strong>Words:</strong> {{ "%.2f"|format(payment.paid_amount or 0) }} Rupees Only</div>
+                
+                {% if payment.remarks or payment.payment_notes %}
+                <div class="remarks-section"><strong>Remarks:</strong> {{ payment.remarks or payment.payment_notes }}</div>
+                {% endif %}
+
+                <div class="receipt-footer">
+                    <div class="footer-item"><div class="footer-label">Received By</div><div class="footer-line"></div><div class="footer-text">Cashier</div></div>
+                    <div class="footer-item"><div class="footer-label">Principal Sign</div><div class="footer-line"></div><div class="footer-text">Stamp</div></div>
+                </div>
+                <div class="footer-note"><i class="fas fa-check-circle me-1" style="color: #1b5e20;"></i>Office record copy</div>
+            </div>
+
+            <!-- ========================================= -->
+            <!-- BANK COPY -->
+            <!-- ========================================= -->
+            <div class="receipt-card" style="--primary-color: #b71c1c;">
+                <div class="copy-label bank"><i class="fas fa-university me-1"></i>Bank Copy</div>
+                <div class="receipt-header" style="border-bottom-color: #b71c1c;">
+                    <div class="school-name" style="color: #b71c1c;"><i class="fas fa-graduation-cap me-1" style="color: #c9a84c;"></i>AL-NOOR PUBLIC SCHOOL</div>
+                    <div class="school-tagline">📍 Main Branch, Sector 4-B | 📞 +92 304 9202367</div>
+                    <hr class="receipt-divider" style="background: linear-gradient(to right, transparent, #b71c1c, transparent);">
+                    <div class="receipt-title" style="color: #b71c1c;"><i class="fas fa-receipt me-1"></i>FEE DEPOSIT SLIP</div>
+                </div>
+
+                <div class="info-grid" style="border-left-color: #b71c1c;">
+                    <div class="info-item"><span class="label">Receipt No:</span><span class="value" style="color:#b71c1c">{{ payment.receipt_no }}</span></div>
+                    <div class="info-item"><span class="label">Date:</span><span class="value" style="color:#b71c1c">{{ payment.payment_date }}</span></div>
+                    <div class="info-item"><span class="label">Student:</span><span class="value" style="color:#b71c1c">{{ payment.student_name }}</span></div>
+                    <div class="info-item"><span class="label">Admission No:</span><span class="value" style="color:#b71c1c">{{ payment.admission_no }}</span></div>
+                    <div class="info-item"><span class="label">Father's Name:</span><span class="value" style="color:#b71c1c">{{ payment.father_name }}</span></div>
+                    <div class="info-item"><span class="label">Class:</span><span class="value" style="color:#b71c1c">{{ payment.class_name }} {% if payment.section %}- {{ payment.section }}{% endif %}</span></div>
+                    <div class="info-item"><span class="label">Year:</span><span class="value" style="color:#b71c1c">{{ payment.year }}</span></div>
+                    <div class="info-item"><span class="label">Status:</span><span class="value" style="color: #2e7d32;"><i class="fas fa-check-circle"></i> Paid</span></div>
+                </div>
+
+                <div class="multi-month-section" style="border-left: 2px solid #b71c1c; background: #ffebee;">
+                    <strong style="color:#b71c1c">Months:</strong> 
+                    {% if payment.months_paid %}
+                        {% if payment.months_paid is string %}{{ payment.months_paid }}{% else %}
+                            {% for month in payment.months_paid %}<span class="multi-month-badge" style="background:#ffcdd2;color:#b71c1c;">{{ month }}</span>{% endfor %}
+                        {% endif %}
+                    {% else %}
+                        <span class="multi-month-badge" style="background:#ffcdd2;color:#b71c1c;">{{ payment.month }}</span>
+                    {% endif %}
+                </div>
+
+                <table class="fee-table">
+                    <thead><tr style="background:#b71c1c"><th>Description</th><th style="text-align: right;">Rs.</th></tr></thead>
+                    <tbody>
+                        <tr><td>Base Fee {% if payment.months_count %}({{ payment.months_count }} Mo){% endif %}</td><td>{{ "%.2f"|format(payment.base_amount or payment.fee_amount or 0) }}</td></tr>
+                        {% if payment.registration_fee and payment.registration_fee|float > 0 %}<tr><td>Registration Fee</td><td>{{ "%.2f"|format(payment.registration_fee) }}</td></tr>{% endif %}
+                        {% if payment.late_fee and payment.late_fee|float > 0 %}<tr><td>Late Fee Fine</td><td>{{ "%.2f"|format(payment.late_fee) }}</td></tr>{% endif %}
+                        {% if payment.other_charges and payment.other_charges|float > 0 %}<tr><td>Other Charges</td><td>{{ "%.2f"|format(payment.other_charges) }}</td></tr>{% endif %}
+                        {% if payment.discount and payment.discount|float > 0 %}<tr class="discount-row"><td>Discount (-)</td><td>- {{ "%.2f"|format(payment.discount) }}</td></tr>{% endif %}
+                        <tr class="total-row" style="background:#ffebee;border-color:#b71c1c"><td><strong>Total</strong></td><td><strong>{{ "%.2f"|format(payment.total_amount or payment.fee_amount or 0) }}</strong></td></tr>
+                        <tr class="paid-row"><td><strong>Paid</strong></td><td><strong>{{ "%.2f"|format(payment.paid_amount or 0) }}</strong></td></tr>
+                        <tr class="due-row"><td><strong>Remaining</strong></td><td><strong>{{ "%.2f"|format(payment.remaining or 0) }}</strong></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="bank-details">
+                    <div><strong>Bank:</strong> HBL Bank</div>
+                    <div><strong>Branch:</strong> Main Branch</div>
+                    <div><strong>A/C Title:</strong> AL-NOOR SCHOOL</div>
+                    <div><strong>A/C No:</strong> 1234-567890-01</div>
+                </div>
+
+                <div class="receipt-footer">
+                    <div class="footer-item"><div class="footer-label">Bank Stamp</div><div class="footer-line"></div><div class="footer-text" style="font-size:7px;color:#999">(Bank Use)</div></div>
+                    <div class="footer-item"><div class="footer-label">Depositor Sign</div><div class="footer-line"></div><div class="footer-text">Parent/Student</div></div>
+                </div>
+                <div class="footer-note"><i class="fas fa-university me-1" style="color: #b71c1c;"></i>Bank deposit copy</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function generatePDF() {
+            const element = document.getElementById('receipt-content');
+            
+            // Scroll to top to prevent html2canvas cutoff bug
+            const restoreScrollY = window.scrollY;
+            window.scrollTo(0, 0);
+
+            const opt = {
+                margin: [0.2, 0.2, 0.2, 0.2], // Tight margins for 3-column fit
+                filename: 'Receipt_{{ payment.receipt_no }}.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] } // Prevent cutoff
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                window.scrollTo(0, restoreScrollY); // Restore scroll after save
+            });
+        }
+    </script>
+</body>
+</html>

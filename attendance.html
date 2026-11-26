@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance{% endblock %}
+
+{% block page_title %}<span>Attendance</span>{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --pro-aqua: #0d9488;
+        --pro-aqua-dark: #0f766e;
+        --pro-green: #10b981;
+        --pro-green-dark: #059669;
+    }
+
+    .attendance-container { max-width: 1000px; margin: 0 auto; }
+
+    .main-card {
+        border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden;
+        box-shadow: var(--card-shadow-hover); background: var(--bg-secondary);
+    }
+
+    .card-header-custom {
+        background-color: var(--pro-aqua); padding: 20px 24px; border-bottom: 4px solid var(--pro-aqua-dark);
+    }
+    .card-header-custom h4 { font-weight: 700; font-size: 18px; margin: 0; }
+    .card-header-custom .btn-light { border-radius: 6px; padding: 6px 16px; font-weight: 600; color: var(--pro-aqua-dark); }
+
+    .card-body-custom { padding: 24px; background: var(--bg-secondary); }
+
+    /* Class Selector */
+    .class-selector {
+        background: var(--bg-tertiary); border-radius: 8px; padding: 16px;
+        border: 1px solid var(--border-color); margin-bottom: 24px;
+    }
+    .class-selector .form-label { font-weight: 700; color: var(--text-primary); font-size: 14px; margin-bottom: 8px; }
+    .class-selector .form-select {
+        border-radius: 8px; border: 1px solid var(--input-border); padding: 10px 14px;
+        background: var(--input-bg); color: var(--text-primary); font-size: 15px; width: 100%;
+    }
+    .class-selector .form-select:focus {
+        border-color: var(--pro-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background: var(--input-bg); color: var(--text-primary);
+    }
+    .class-selector .btn-load {
+        background-color: var(--pro-aqua); border: none; border-radius: 8px; padding: 10px 20px;
+        font-weight: 600; color: white; width: 100%; transition: background 0.2s;
+    }
+    .class-selector .btn-load:hover { background-color: var(--pro-aqua-dark); }
+
+    /* Roster Header */
+    .roster-header {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+        margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--border-color);
+    }
+    .roster-header h5 { font-weight: 700; color: var(--text-primary); margin: 0; font-size: 16px; }
+    .roster-header .class-badge { background-color: var(--pro-aqua); color: white; padding: 4px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; }
+    .roster-header .student-count { font-size: 13px; color: var(--text-muted-light); }
+    .roster-header .student-count strong { color: var(--text-primary); }
+
+    /* Stats Summary */
+    .stats-summary {
+        display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 16px;
+        background: var(--bg-tertiary); border-radius: 8px; border: 1px solid var(--border-color);
+    }
+    .stats-summary .stat-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); }
+    .stats-summary .stat-item .stat-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .stats-summary .stat-item .stat-dot.present { background: var(--pro-green); }
+    .stats-summary .stat-item .stat-dot.absent { background: #ef4444; }
+    .stats-summary .stat-item .stat-dot.total { background: var(--pro-aqua); }
+    .stats-summary .stat-item .stat-number { font-weight: 700; font-size: 16px; color: var(--text-primary); }
+
+    /* Table */
+    .table-container { border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-secondary); }
+    .table-custom { margin-bottom: 0; }
+    .table-custom thead { background: var(--table-header-bg); color: var(--table-header-text); }
+    .table-custom thead th { padding: 12px 15px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border: none; border-bottom: 1px solid var(--border-color); }
+    .table-custom tbody td { padding: 12px 15px; vertical-align: middle; border-bottom: 1px solid var(--table-border); font-size: 14px; color: var(--text-primary); }
+    .table-custom tbody tr { background: var(--bg-secondary); transition: background 0.2s; }
+    .table-custom tbody tr:hover { background: var(--table-row-hover); }
+    .table-custom tbody tr:last-child td { border-bottom: none; }
+
+    .roll-number { font-weight: 700; color: var(--pro-aqua-dark); font-size: 13px; }
+    .student-name { font-weight: 600; color: var(--text-primary); }
+    .father-name { color: var(--text-muted-light); font-size: 12px; }
+
+    /* Radio Buttons */
+    .status-radio-group { display: flex; justify-content: center; gap: 16px; }
+    .status-radio {
+        display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 12px;
+        border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 13px; transition: background 0.2s;
+    }
+    .status-radio.present { color: var(--pro-green-dark); }
+    .status-radio.present:hover { background: #d1fae5; }
+    .status-radio.absent { color: #dc2626; }
+    .status-radio.absent:hover { background: #fee2e2; }
+    [data-theme="dark"] .status-radio.present:hover { background: #052e16; }
+    [data-theme="dark"] .status-radio.absent:hover { background: #450a0a; }
+
+    .status-radio input[type="radio"] { accent-color: var(--pro-aqua); width: 16px; height: 16px; cursor: pointer; }
+
+    /* Save Button */
+    .btn-save {
+        background-color: var(--pro-green); border: none; padding: 12px 24px;
+        border-radius: 8px; font-weight: 700; font-size: 15px; color: white; width: 100%;
+        cursor: pointer; transition: background 0.2s;
+    }
+    .btn-save:hover { background-color: var(--pro-green-dark); color: white; }
+
+    /* Empty State */
+    .empty-state { padding: 40px 20px; text-align: center; }
+    .empty-state i { font-size: 40px; color: #94a3b8; margin-bottom: 15px; }
+    [data-theme="dark"] .empty-state i { color: #475569; }
+    .empty-state h5 { color: var(--text-secondary); font-weight: 600; margin-bottom: 5px; }
+    .empty-state p { color: var(--text-muted-light); font-size: 14px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .card-header-custom { padding: 16px; }
+        .card-body-custom { padding: 16px; }
+        .class-selector { padding: 12px; }
+        .roster-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+        .stats-summary { gap: 12px; padding: 10px 12px; }
+        .table-custom thead th, .table-custom tbody td { padding: 8px 10px; font-size: 13px; }
+        .status-radio-group { gap: 8px; }
+        .status-radio { font-size: 12px; padding: 4px 8px; }
+    }
+</style>
+
+<div class="attendance-container">
+    <div class="main-card card">
+        <!-- Card Header -->
+        <div class="card-header-custom">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h4 class="text-white">Daily Attendance</h4>
+                    <small class="text-white-50">
+                        {{ today.strftime('%A, %d %B %Y') if today else '' }}
+                    </small>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a href="/" class="btn btn-light btn-sm">Dashboard</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body-custom">
+
+            <!-- Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-custom alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="fas
+                                {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}
+                                me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Class Selector -->
+            <div class="class-selector">
+                <form method="GET" action="/attendance" class="row g-2 align-items-end">
+                    <div class="col-12 col-md-8">
+                        <label class="form-label">Select Class</label>
+                        <select name="class_name" class="form-select" required>
+                            <option value="" disabled {% if not selected_class %}selected{% endif %}>-- Choose Class --</option>
+                            {% for c in classes %}
+                                <option value="{{ c.class_name }}" {% if selected_class == c.class_name %}selected{% endif %}>
+                                    {{ c.class_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <button type="submit" class="btn-load">Load Student Roster</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if selected_class %}
+                <!-- Roster Header -->
+                <div class="roster-header">
+                    <div>
+                        <h5>Class: <span class="class-badge">{{ selected_class }}</span></h5>
+                    </div>
+                    <div>
+                        <span class="student-count">
+                            <strong>{{ students|length }}</strong> Student(s)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stats Summary -->
+                <div class="stats-summary" id="statsSummary">
+                    <div class="stat-item">
+                        <span class="stat-dot total"></span>
+                        <span>Total: <span class="stat-number" id="totalCount">{{ students|length }}</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-dot present"></span>
+                        <span>Present: <span class="stat-number" id="presentCount">0</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-dot absent"></span>
+                        <span>Absent: <span class="stat-number" id="absentCount">0</span></span>
+                    </div>
+                    <div class="stat-item ms-md-auto">
+                        <span style="font-size: 12px; color: var(--text-muted-light);">
+                            {{ today.strftime('%I:%M %p') if today else '' }}
+                        </span>
+                    </div>
+                </div>
+
+                <form method="POST" action="/attendance">
+                    <input type="hidden" name="class_name" value="{{ selected_class }}">
+
+                    <!-- Table -->
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">Roll</th>
+                                        <th>Student Name</th>
+                                        <th>Father's Name</th>
+                                        <th class="text-center" style="width: 220px;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for s in students %}
+                                    <tr>
+                                        <td><span class="roll-number">#{{ s.roll_no or '-' }}</span></td>
+                                        <td><div class="student-name">{{ s.name }}</div></td>
+                                        <td><span class="father-name">{{ s.father_name or '-' }}</span></td>
+                                        <td>
+                                            <div class="status-radio-group">
+                                                <label class="status-radio present">
+                                                    <input type="radio" name="status_{{ s.id }}" value="Present" checked onchange="updateStats()">
+                                                    <span>Present</span>
+                                                </label>
+                                                <label class="status-radio absent">
+                                                    <input type="radio" name="status_{{ s.id }}" value="Absent" onchange="updateStats()">
+                                                    <span>Absent</span>
+                                                </label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4">
+                                            <div class="empty-state">
+                                                <i class="fas fa-user-graduate"></i>
+                                                <h5>No Active Students Found</h5>
+                                                <p>This class has no active students registered.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if students %}
+                    <div class="mt-4">
+                        <button type="submit" class="btn-save">Save Attendance Log</button>
+                    </div>
+                    {% endif %}
+                </form>
+            {% else %}
+                <!-- No Class Selected -->
+                <div class="empty-state">
+                    <i class="fas fa-school"></i>
+                    <h5>Select a Class</h5>
+                    <p>Choose a class from the dropdown above to mark attendance.</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateStats() {
+        const rows = document.querySelectorAll('tbody tr');
+        let present = 0;
+        let absent = 0;
+
+        rows.forEach(row => {
+            const radios = row.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                if (radio.checked && radio.value === 'Present') {
+                    present++;
+                } else if (radio.checked && radio.value === 'Absent') {
+                    absent++;
+                }
+            });
+        });
+
+        if (present === 0 && absent === 0) {
+            present = rows.length;
+        }
+
+        document.getElementById('presentCount').textContent = present;
+        document.getElementById('absentCount').textContent = absent;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const radios = document.querySelectorAll('input[type="radio"]');
+        const hasChecked = Array.from(radios).some(r => r.checked);
+
+        if (!hasChecked) {
+            radios.forEach(radio => {
+                if (radio.value === 'Present') {
+                    radio.checked = true;
+                }
+            });
+        }
+
+        updateStats();
+    });
+</script>
+
+{% endblock %}

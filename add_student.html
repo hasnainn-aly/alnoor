@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block title %}Add Student - School Management System{% endblock %}
+
+{% block page_title %}<span>Add Student</span>{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --pro-aqua: #0d9488;
+        --pro-aqua-dark: #0f766e;
+        --pro-green: #10b981;
+        --pro-green-dark: #059669;
+    }
+
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .main-card {
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow-hover);
+        background: var(--bg-secondary);
+    }
+
+    .card-header-custom {
+        background-color: var(--pro-aqua);
+        padding: 20px 24px;
+        border-bottom: 4px solid var(--pro-aqua-dark);
+    }
+
+    .card-header-custom h4 {
+        font-weight: 700;
+        font-size: 18px;
+        margin: 0;
+    }
+
+    .card-header-custom .btn-light {
+        border-radius: 6px;
+        padding: 6px 16px;
+        font-weight: 600;
+        color: var(--pro-aqua-dark);
+    }
+
+    .card-body-custom {
+        padding: 24px;
+        background: var(--bg-secondary);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+        font-size: 14px;
+        display: block;
+    }
+
+    .form-label .required {
+        color: #ef4444;
+        margin-left: 4px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid var(--input-border);
+        padding: 10px 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        font-size: 15px;
+        background: var(--input-bg);
+        color: var(--text-primary);
+        width: 100%;
+    }
+
+    .form-control:focus {
+        border-color: var(--pro-green);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background: var(--input-bg);
+        color: var(--text-primary);
+    }
+
+    .input-group-text {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--input-border);
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .input-group .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+
+    /* Button Box Width - Not Full Width */
+    .btn-submit {
+        background-color: var(--pro-green);
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        color: white;
+        width: auto; /* Restricts width to content */
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-submit:hover {
+        background-color: var(--pro-green-dark);
+        color: white;
+    }
+
+    .btn-reset {
+        background-color: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--text-secondary);
+        width: auto;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-reset:hover {
+        background: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 24px 0 16px 0;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--pro-aqua);
+    }
+    
+    .form-section-title:first-child {
+        margin-top: 0;
+    }
+
+    .form-section-title i {
+        color: var(--pro-aqua);
+        margin-right: 8px;
+    }
+
+    .alert-info-custom {
+        border-radius: 8px;
+        border: 1px solid var(--pro-aqua);
+        border-left: 4px solid var(--pro-aqua);
+        background: var(--alert-info-bg);
+        color: var(--pro-aqua-dark);
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    /* Custom checkbox switch */
+    .status-switch {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 10px 0;
+        flex-wrap: wrap;
+    }
+
+    .status-switch .status-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 14px;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .status-badge.active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-badge.inactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .form-check-label {
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+        .card-header-custom {
+            padding: 16px;
+        }
+        .card-body-custom {
+            padding: 16px;
+        }
+        
+        /* Stack buttons vertically on mobile and center them */
+        .form-actions {
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-submit, .btn-reset {
+            width: 100%; /* Full width on mobile for easy tapping */
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <div class="main-card card">
+        <!-- Card Header -->
+        <div class="card-header-custom">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h4 class="text-white">Add New Student</h4>
+                    <small class="text-white-50">Register a new student in the system</small>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a href="/" class="btn btn-light btn-sm">Dashboard</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body-custom">
+            <!-- Info Alert -->
+            <div class="alert alert-info-custom mb-4">
+                Fill in all the required fields (<span class="text-danger">*</span>) to register a new student.
+            </div>
+
+            <form method="POST" action="/add_student">
+                <!-- Personal Information Section -->
+                <div class="form-section-title">
+                    Personal Information
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="admission_no" class="form-label">
+                            Admission No <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="admission_no" name="admission_no" placeholder="e.g., 2026-001" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">
+                            Student Name <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="Enter full name" required>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label for="father_name" class="form-label">Father's Name</label>
+                        <input type="text" class="form-control" id="father_name" name="father_name" placeholder="Enter father's name">
+                    </div>
+                </div>
+
+                <!-- Academic Information Section -->
+                <div class="form-section-title">
+                    Academic Information
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="class_name" class="form-label">
+                            Class <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="class_name" name="class_name" placeholder="e.g., 10th" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="section" class="form-label">Section</label>
+                        <input type="text" class="form-control" id="section" name="section" placeholder="e.g., A">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="roll_no" class="form-label">Roll No</label>
+                        <input type="text" class="form-control" id="roll_no" name="roll_no" placeholder="e.g., 01">
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="form-section-title">
+                    Contact Information
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text">+92</span>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="3XX-XXXXXXX">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="monthly_fee" class="form-label">
+                            Monthly Fee (Rs.) <span class="required">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs.</span>
+                            <input type="number" class="form-control" id="monthly_fee" name="monthly_fee" placeholder="e.g., 5000" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter complete address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Status Section -->
+                <div class="form-section-title">
+                    Status
+                </div>
+
+                <div class="status-switch">
+                    <span class="status-label">Student Status:</span>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="status" id="statusActive" value="Active" checked>
+                        <label class="form-check-label" for="statusActive">
+                            <span class="status-badge active">Active</span>
+                        </label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="status" id="statusInactive" value="Inactive">
+                        <label class="form-check-label" for="statusInactive">
+                            <span class="status-badge inactive">Inactive</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="d-flex justify-content-end gap-2 mt-4 form-actions">
+                    <button type="reset" class="btn-reset">Clear All</button>
+                    <button type="submit" class="btn-submit">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-generate admission number based on current year
+    document.addEventListener('DOMContentLoaded', function() {
+        const admissionInput = document.getElementById('admission_no');
+        if (!admissionInput.value) {
+            const year = new Date().getFullYear();
+            admissionInput.placeholder = `e.g., ${year}-001`;
+        }
+    });
+
+    // Form validation with nice messages
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const requiredFields = document.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.style.borderColor = '#ef4444';
+                isValid = false;
+            } else {
+                field.style.borderColor = '#10b981';
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('⚠️ Please fill in all required fields (marked with *).');
+        }
+    });
+
+    // Clear validation styles on input
+    document.querySelectorAll('.form-control').forEach(field => {
+        field.addEventListener('input', function() {
+            this.style.borderColor = '';
+        });
+    });
+</script>
+
+{% endblock %}

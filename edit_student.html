@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student{% endblock %}
+
+{% block page_title %}<span>Edit Student</span>{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+
+    .edit-container {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .main-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow-hover);
+        transition: transform 0.3s ease;
+        background: var(--bg-secondary);
+    }
+
+    .main-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header-custom {
+        background: var(--primary-gradient);
+        padding: 25px 30px;
+        border: none;
+    }
+
+    .card-header-custom h4 {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .card-header-custom .btn-light {
+        border-radius: 50px;
+        padding: 8px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .card-header-custom .btn-light:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .card-body-custom {
+        padding: 35px 30px;
+        background: var(--bg-secondary);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .form-label .required {
+        color: #e53e3e;
+        margin-left: 4px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        border: 2px solid var(--border-color);
+        padding: 12px 16px;
+        transition: all 0.3s ease;
+        font-size: 15px;
+        background: var(--input-bg);
+        color: var(--text-primary);
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        background: var(--input-bg);
+        color: var(--text-primary);
+    }
+
+    .form-control:hover {
+        border-color: #a0aec0;
+    }
+
+    .form-control[readonly] {
+        background: var(--bg-tertiary);
+        color: var(--text-muted-light);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-muted-light);
+    }
+
+    .input-group-text {
+        background: var(--bg-tertiary);
+        border: 2px solid var(--border-color);
+        border-right: none;
+        border-radius: 12px 0 0 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .input-group .form-control {
+        border-radius: 0 12px 12px 0;
+    }
+
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 25px 0 20px 0;
+        padding-bottom: 10px;
+        border-bottom: 3px solid transparent;
+        border-image: var(--primary-gradient);
+        border-image-slice: 1;
+    }
+
+    .form-section-title i {
+        color: #667eea;
+        margin-right: 10px;
+    }
+
+    .form-section-title:first-of-type {
+        margin-top: 0;
+    }
+
+    .btn-update {
+        background: var(--primary-gradient);
+        border: none;
+        padding: 14px 30px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        color: white;
+        width: 100%;
+    }
+
+    .btn-update:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-update i {
+        margin-right: 10px;
+    }
+
+    .btn-cancel {
+        background: var(--border-color);
+        border: none;
+        padding: 14px 30px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--text-secondary);
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    [data-theme="dark"] .btn-cancel {
+        background: #2d3343;
+        color: #cbd5e0;
+    }
+
+    .btn-cancel:hover {
+        background: #cbd5e0;
+        transform: translateY(-3px);
+    }
+
+    [data-theme="dark"] .btn-cancel:hover {
+        background: #3d4458;
+    }
+
+    .btn-cancel i {
+        margin-right: 10px;
+    }
+
+    .student-info-box {
+        background: var(--bg-tertiary);
+        border-radius: 12px;
+        padding: 15px 20px;
+        border-left: 4px solid #667eea;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .student-info-box .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .student-info-box .info-item .label {
+        color: var(--text-muted-light);
+        font-weight: 500;
+    }
+
+    .student-info-box .info-item .value {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .student-info-box .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .student-info-box .badge-status.active {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    .student-info-box .badge-status:not(.active) {
+        background: #fed7d7;
+        color: #9b2c2c;
+    }
+
+    .alert-info-custom {
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+        background: var(--alert-info-bg);
+        padding: 12px 18px;
+        color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+        .card-header-custom {
+            padding: 20px 15px;
+        }
+
+        .card-header-custom h4 {
+            font-size: 18px;
+        }
+
+        .card-body-custom {
+            padding: 20px 15px;
+        }
+
+        .student-info-box {
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .btn-update, .btn-cancel {
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .main-card {
+        animation: fadeInUp 0.6s ease;
+    }
+</style>
+
+<div class="edit-container">
+    <div class="main-card card">
+        <div class="card-header-custom">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h4 class="mb-0 text-white">
+                        <i class="fas fa-user-edit me-2"></i>Edit Student
+                    </h4>
+                    <small class="text-white-50">Update student information</small>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <a href="/" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body-custom">
+            <div class="student-info-box">
+                <div class="info-item">
+                    <span class="label">Admission No:</span>
+                    <span class="value">{{ student.admission_no }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Roll No:</span>
+                    <span class="value">{{ student.roll_no }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Status:</span>
+                    <span class="badge-status {% if student.status == 'Active' %}active{% endif %}">
+                        {{ student.status }}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Admission Date:</span>
+                    <span class="value">{{ student.admission_date }}</span>
+                </div>
+            </div>
+
+            <div class="alert alert-info alert-info-custom mb-4">
+                <i class="fas fa-info-circle me-2"></i>
+                Update the fields below to modify student information. Fields marked with <span class="text-danger">*</span> are required.
+            </div>
+
+            <form method="POST">
+                <div class="form-section-title">
+                    <i class="fas fa-user-graduate"></i> Personal Information
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">
+                            Student Name <span class="required">*</span>
+                        </label>
+                        <input class="form-control" id="name" name="name" value="{{ student.name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="father_name" class="form-label">Father's Name</label>
+                        <input class="form-control" id="father_name" name="father_name" value="{{ student.father_name }}">
+                    </div>
+                </div>
+
+                <div class="form-section-title">
+                    <i class="fas fa-school"></i> Academic Information
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="class_name" class="form-label">Class <span class="required">*</span></label>
+                        <input class="form-control" id="class_name" name="class_name" value="{{ student.class_name }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="section" class="form-label">Section</label>
+                        <input class="form-control" id="section" name="section" value="{{ student.section }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="roll_no" class="form-label">Roll No</label>
+                        <input class="form-control" id="roll_no" name="roll_no" value="{{ student.roll_no }}" readonly>
+                    </div>
+                </div>
+
+                <div class="form-section-title">
+                    <i class="fas fa-address-book"></i> Contact Information
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            <input class="form-control" id="phone" name="phone" value="{{ student.phone }}" placeholder="e.g., 03XX-XXXXXXX">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="monthly_fee" class="form-label">Monthly Fee (Rs.) <span class="required">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-rupee-sign"></i></span>
+                            <input class="form-control" id="monthly_fee" name="monthly_fee" value="{{ student.monthly_fee }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section-title">
+                    <i class="fas fa-map-marker-alt"></i> Address
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter complete address">{{ student.address }}</textarea>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-4">
+                    <div class="col-md-6">
+                        <button type="submit" class="btn-update">
+                            <i class="fas fa-save me-2"></i>Update Student
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/" class="btn-cancel d-block text-center text-decoration-none">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const requiredFields = document.querySelectorAll('[required]');
+        let isValid = true;
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.style.borderColor = '#e53e3e';
+                field.style.boxShadow = '0 0 0 4px rgba(229, 62, 62, 0.15)';
+                isValid = false;
+            } else {
+                field.style.borderColor = '#38a169';
+                field.style.boxShadow = '0 0 0 4px rgba(56, 161, 105, 0.15)';
+            }
+        });
+        if (!isValid) {
+            e.preventDefault();
+            alert('⚠️ Please fill in all required fields (marked with *).');
+        }
+    });
+
+    document.querySelectorAll('.form-control').forEach(field => {
+        field.addEventListener('input', function() {
+            this.style.borderColor = '';
+            this.style.boxShadow = '';
+        });
+    });
+</script>
+
+{% endblock %}

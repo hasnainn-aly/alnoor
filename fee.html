@@ -1,0 +1,728 @@
+{% extends "base.html" %}
+
+{% block title %}Collect Fee{% endblock %}
+{% block page_title %}<span>Collect Fee</span>{% endblock %}
+
+{% block content %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+    :root {
+        --pro-aqua: #0d9488;
+        --pro-aqua-dark: #0f766e;
+        --pro-green: #10b981;
+        --pro-green-dark: #059669;
+        --dot-pattern: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+        --dot-size: 16px 16px;
+        --input-bg-solid: #ffffff; 
+    }
+
+    [data-theme="dark"] { --input-bg-solid: #283548; }
+
+    .main-card { 
+        border: 1px solid var(--border-color); 
+        border-radius: 20px; 
+        overflow: hidden; 
+        box-shadow: var(--card-shadow-hover); 
+        background: var(--bg-secondary); 
+    }
+    
+    .card-header-custom { 
+        background-color: var(--pro-aqua);
+        background-image: var(--dot-pattern);
+        background-size: var(--dot-size);
+        padding: 20px 24px; 
+        border-bottom: 4px solid var(--pro-aqua-dark);
+    }
+    .card-header-custom h4 { font-weight: 700; font-size: 18px; margin: 0; }
+    .card-header-custom .btn-light { border-radius: 20px; padding: 8px 18px; font-weight: 600; color: var(--pro-aqua-dark); }
+    
+    .card-body-custom { padding: 24px; background: var(--bg-secondary); }
+    
+    .form-label { font-weight: 600; color: var(--text-primary); margin-bottom: 6px; font-size: 14px; }
+    .form-label .required { color: #ef4444; margin-left: 4px; }
+    
+    .form-control, .form-select { 
+        border-radius: 20px; border: 1px solid var(--input-border); 
+        padding: 12px 18px; font-size: 15px; background-color: var(--input-bg-solid) !important; color: var(--text-primary);
+        width: 100%; transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus { 
+        border-color: var(--pro-green); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); 
+        background-color: var(--input-bg-solid) !important; color: var(--text-primary);
+    }
+    .input-group-text { 
+        background: var(--bg-tertiary); border: 1px solid var(--input-border); 
+        border-right: none; border-radius: 20px 0 0 20px; font-weight: 600; color: var(--text-secondary); 
+        padding-left: 18px;
+    }
+    .input-group .form-control { border-radius: 0 20px 20px 0; }
+
+    .month-selector { 
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); 
+        gap: 8px; padding: 12px; background: var(--bg-tertiary); 
+        border-radius: 20px; border: 1px solid var(--border-color); 
+    }
+    .month-checkbox { 
+        background-color: var(--input-bg-solid); padding: 10px; border-radius: 20px; 
+        border: 1px solid var(--border-color); cursor: pointer; text-align: center; 
+        font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; 
+        color: var(--text-primary); position: relative;
+    }
+    .month-checkbox:hover { border-color: var(--pro-aqua); }
+    .month-checkbox.checked { background-color: var(--pro-aqua); color: white; border-color: var(--pro-aqua-dark); }
+    
+    /* Paid Month Strict Lock Styling */
+    .month-checkbox.paid-month { 
+        background: #e2e8f0; color: #94a3b8; cursor: not-allowed; border-color: #cbd5e0; 
+        text-decoration: line-through; 
+        pointer-events: none; /* COMPLETELY BLOCKS ALL CLICKS */
+    }
+    .month-checkbox.paid-month::after {
+        content: "\f023"; /* Font Awesome Lock Icon */
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        margin-left: 6px;
+        font-size: 11px;
+        text-decoration: none; 
+    }
+    [data-theme="dark"] .month-checkbox.paid-month { background: #283548; color: #64748b; border-color: #334155; }
+
+    .selected-months-container { background: var(--bg-tertiary); border-radius: 20px; padding: 16px; border: 1px solid var(--border-color); }
+    .month-badge { background-color: var(--pro-aqua); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+    .amount-summary { background: var(--bg-tertiary); border-radius: 20px; padding: 20px; border: 1px solid var(--border-color); }
+    .amount-summary .total-amount { font-size: 24px; font-weight: 800; color: var(--pro-aqua-dark); }
+    .amount-summary .paid-amount { font-size: 20px; font-weight: 800; color: var(--pro-green-dark); }
+    .amount-summary .due-amount { font-size: 20px; font-weight: 800; color: #ef4444; }
+
+    .btn-submit { 
+        background-color: var(--pro-green); border: none; padding: 12px 30px; 
+        border-radius: 20px; font-weight: 700; font-size: 16px; color: white; 
+        width: auto; cursor: pointer; transition: background 0.2s ease;
+    }
+    .btn-submit:hover { background-color: var(--pro-green-dark); color: white; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pay-due-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 20px; padding: 14px 18px; display: none; }
+    .btn-pay-due { background: #ef4444; border: none; padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 14px; color: white; cursor: pointer; }
+    .btn-pay-due:hover { background: #dc2626; }
+
+    .student-info-card { background: var(--bg-tertiary); border-radius: 20px; padding: 16px 18px; border-left: 5px solid var(--pro-aqua); }
+    .btn-clear-history { background: #ef4444; border: none; color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .quick-select-btn { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border-color); background-color: var(--input-bg-solid); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-primary); }
+    .quick-select-btn:hover { border-color: var(--pro-aqua); color: var(--pro-aqua); }
+
+    .charges-card, .notes-section { background: var(--bg-tertiary); border-radius: 20px; padding: 18px; border: 1px solid var(--border-color); }
+    .notes-section { border-color: #fcd34d; background: #fffbeb; }
+    [data-theme="dark"] .notes-section { background: #422006; border-color: #854d0e; }
+
+    .voucher-output-section { background: var(--bg-secondary); padding: 20px; border-radius: 20px; max-width: 1000px; margin: 20px auto 0; border: 1px solid var(--border-color); }
+    .wrap { display: flex; gap: 10px; background: #fff; padding: 10px; border: 1px solid #000; }
+    .copy { flex: 1; border: 1px solid #000; padding: 10px; background: #fff; font-family: 'Times New Roman', Times, serif; color: #000; text-align: center; }
+    .copy table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+    .copy td, .copy th { border: 1px solid #000; padding: 4px; font-size: 12px; text-align: left; }
+
+    .success-popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; visibility: hidden; transition: opacity 0.2s; }
+    .success-popup-overlay.show { opacity: 1; visibility: visible; }
+    .success-popup-box { background: var(--bg-secondary); border-radius: 20px; padding: 30px; text-align: center; width: 90%; max-width: 340px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .success-check-circle { width: 70px; height: 70px; margin: 0 auto 15px; background: var(--pro-green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; }
+    .success-popup-title { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+    .success-popup-note { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+    .success-popup-note .amount-highlight { color: var(--pro-green-dark); font-weight: 700; }
+    .success-popup-btn { background: var(--pro-aqua); border: none; color: white; padding: 10px 24px; border-radius: 20px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .success-popup-btn:hover { background: var(--pro-aqua-dark); }
+
+    @media (max-width: 768px) {
+        .card-header-custom { padding: 16px; }
+        .card-body-custom { padding: 16px; }
+        .row > div { width: 100%; margin-bottom: 12px; padding-left: 0; padding-right: 0; }
+        .row { --bs-gutter-x: 0; }
+        .form-control, .form-select { font-size: 16px; }
+        .month-selector { grid-template-columns: 1fr 1fr; }
+        .quick-select-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+        .quick-select-btn { width: 100%; }
+        .wrap { flex-direction: column; gap: 15px; }
+        .amount-summary .row > div { margin-bottom: 8px; text-align: center !important; }
+        .form-actions { text-align: center; }
+        .btn-submit { width: 100%; }
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center" style="max-width: 850px; margin: 0 auto;">
+        <div class="col-12">
+            <div class="main-card card">
+                <div class="card-header-custom">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div>
+                            <h4 class="text-white">Fee Collection</h4>
+                            <small class="text-white-50">Collect fees with detailed receipt</small>
+                        </div>
+                        <div class="mt-2 mt-md-0">
+                            <a href="/" class="btn btn-light btn-sm">Dashboard</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body-custom">
+                    <form action="/fee" method="POST" id="feeForm">
+                        <div class="mb-3">
+                            <label for="student_id" class="form-label">Select Student <span class="required">*</span></label>
+                            <select name="student_id" id="student_id" class="form-select" required>
+                                <option value="" disabled selected>-- Choose Student --</option>
+                                {% for student in students %}
+                                    <option value="{{ student.id }}" 
+                                        data-fee="{{ student.monthly_fee }}" 
+                                        data-name="{{ student.name }}" 
+                                        data-class="{{ student.class_name }}" 
+                                        data-admission="{{ student.admission_no }}">
+                                        {{ student.name }} ({{ student.class_name }} | Fee: Rs. {{ student.monthly_fee }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div id="studentInfo" class="student-info-card mb-3 d-none">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                <div>
+                                    <div class="student-name" id="displayName" style="font-weight: 700; color: var(--text-primary);">-</div>
+                                    <div class="student-class" id="displayClass" style="font-size: 14px; color: var(--text-secondary);">Class: -</div>
+                                    <div class="student-dues" id="displayDues" style="font-size: 13px; color: #ef4444; font-weight: 600; margin-top: 4px;"></div>
+                                </div>
+                                <div class="text-md-end mt-2 mt-md-0">
+                                    <div style="color: var(--pro-aqua-dark); font-weight: 700;">Monthly: Rs. <span id="displayFee">0</span></div>
+                                    <button type="button" class="btn-clear-history mt-2" onclick="clearStudentPayments()">
+                                        Clear History
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pay-due-box mb-3" id="payDueBox">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                <div>
+                                    <div id="dueLabel" style="color: #b91c1c; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Outstanding Dues</div>
+                                    <div style="font-weight: 700; color: #ef4444; font-size: 16px;">Rs. <span id="dueAmountDisplay">0</span></div>
+                                </div>
+                                <button type="button" class="btn-pay-due" onclick="payFullDue()">
+                                    Pay Full Due
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Select Months to Pay</label>
+                            <div class="quick-select-btns mb-2 d-flex gap-2 flex-wrap">
+                                <button type="button" class="quick-select-btn" onclick="selectAllMonths()">Select All</button>
+                                <button type="button" class="quick-select-btn" onclick="deselectAllMonths()">Deselect All</button>
+                                <button type="button" class="quick-select-btn" onclick="selectCurrentMonth()">Current Month</button>
+                            </div>
+                            <div class="month-selector" id="monthSelector">
+                                {% for month in months %}
+                                <label class="month-checkbox" id="month-label-{{ month }}">
+                                    <input type="checkbox" name="months" value="{{ month }}" class="month-check" onchange="handleMonthChange(this)" style="margin-right: 6px;">
+                                    {{ month }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="year" class="form-label">Fee Year <span class="required">*</span></label>
+                            <input type="number" name="year" id="year" class="form-control" value="2026" required onchange="updateSummary()">
+                        </div>
+
+                        <div class="selected-months-container mb-3">
+                            <h6 style="color: var(--text-primary); font-size: 14px;">Selected Months <span class="badge bg-primary ms-2" id="selectedCount">0</span></h6>
+                            <div class="d-flex flex-wrap gap-1 mt-2" id="selectedMonthsBadges">
+                                <span style="font-size:13px;color:var(--text-muted-light);">No months selected</span>
+                            </div>
+                        </div>
+
+                        <div class="charges-card mb-3" style="border-color: #a7f3d0; background: #ecfdf5;">
+                            <h6 class="mb-2" style="color: var(--pro-green-dark); font-size: 14px;">Payment Details</h6>
+                            <div class="row g-2">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" style="font-size:12px;">Amount Paid <span class="required">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">Rs.</span>
+                                        <input type="number" name="paid_amount_input" id="paidAmount" class="form-control" value="0" onchange="updateSummary()">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" style="font-size:12px;">Payment Mode</label>
+                                    <select name="payment_mode" id="paymentMode" class="form-select">
+                                        <option value="Cash">Cash</option>
+                                        <option value="Bank Transfer">Bank Transfer</option>
+                                        <option value="Office">Office</option>
+                                        <option value="Online">Online Payment</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <input type="hidden" name="registration_fee" value="0">
+                            <input type="hidden" name="late_fee" value="0">
+                            <input type="hidden" name="other_charges" value="0">
+                            <input type="hidden" name="discount" value="0">
+                            <input type="hidden" name="discount_reason" value="N/A">
+                            <input type="hidden" name="remarks" value="N/A">
+                        </div>
+
+                        <div class="notes-section mb-3">
+                            <h6 class="mb-2" style="color: #92400e; font-size: 14px;">Payment Notes</h6>
+                            <textarea name="payment_notes" id="paymentNotes" class="form-control" rows="2" placeholder="Enter any notes..."></textarea>
+                        </div>
+
+                        <div class="amount-summary mt-4">
+                            <div class="row text-center">
+                                <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                    <div style="font-size: 12px; color: var(--text-muted-light); font-weight: 600;">Total Payable</div>
+                                    <div class="total-amount" id="totalAmount">Rs. 0</div>
+                                </div>
+                                <div class="col-12 col-md-4 mb-2 mb-md-0">
+                                    <div style="font-size: 12px; color: var(--pro-green-dark); font-weight: 600;">Amount Paid</div>
+                                    <div class="paid-amount" id="paidAmountDisplay">Rs. 0</div>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <div style="font-size: 12px; color: #ef4444; font-weight: 600;">Balance Due</div>
+                                    <div class="due-amount" id="dueAmountSummary">Rs. 0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="selected_months_json" id="selectedMonthsJson" value="[]">
+                        <input type="hidden" name="total_amount" id="hiddenTotalAmount" value="0">
+                        <input type="hidden" name="base_amount" id="hiddenBaseAmount" value="0">
+                        <input type="hidden" name="paid_amount" id="hiddenPaidAmount" value="0">
+                        <input type="hidden" name="due_amount" id="hiddenDueAmount" value="0">
+                        <input type="hidden" name="receipt_no" id="hiddenReceiptNo" value="">
+
+                        <div class="mt-4 d-flex justify-content-end form-actions">
+                            <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                                Pay and Generate Fee Voucher
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="successPopupOverlay" class="success-popup-overlay">
+    <div class="success-popup-box">
+        <div class="success-check-circle">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="success-popup-title">Payment Successful!</div>
+        <div class="success-popup-note" id="successPopupNote">Fee paid successfully.</div>
+        <button type="button" class="success-popup-btn" onclick="closeSuccessPopup()">Okay</button>
+    </div>
+</div>
+
+<div id="voucherOutputSection" class="voucher-output-section d-none">
+    <div class="voucher-actions mb-3 d-flex gap-2">
+        <button class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
+        <button class="btn btn-success btn-sm" onclick="downloadVoucherPDF()">Save PDF</button>
+    </div>
+    <div class="wrap" id="voucherPrintArea">
+        <div class="copy" id="c1"></div>
+        <div class="copy" id="c2"></div>
+        <div class="copy" id="c3"></div>
+    </div>
+</div>
+
+<script>
+    var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var currentMonthIndex = new Date().getMonth();
+    var selectedMonths = [];
+    var monthlyFee = 0;
+    var studentAdmissionNo = '';
+    var existingDues = 0;
+    var existingAdditionalChargesList = []; 
+    var paidMonths = []; 
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var urlParams = new URLSearchParams(window.location.search);
+        var studentId = urlParams.get('student');
+        if (studentId) {
+            var selectEl = document.getElementById('student_id');
+            for (var i = 0; i < selectEl.options.length; i++) {
+                if (selectEl.options[i].value === studentId) {
+                    selectEl.selectedIndex = i;
+                    selectEl.dispatchEvent(new Event('change'));
+                    break;
+                }
+            }
+        }
+        selectCurrentMonth();
+    });
+
+    document.getElementById('feeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var paidAmount = parseFloat(document.getElementById('paidAmount').value) || 0;
+        if (paidAmount <= 0) { alert('Please enter amount paid!'); return; }
+        
+        var today = new Date();
+        var day = String(today.getDate()).padStart(2, '0');
+        var admNo = studentAdmissionNo || 'STU';
+        var tempReceipt = 'STU-' + admNo + '-' + day + '-...';
+        document.getElementById('hiddenReceiptNo').value = tempReceipt;
+        
+        generateVoucherLayout(tempReceipt);
+        
+        var formData = new FormData(this);
+        fetch('/fee', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if(data.status === 'success') {
+                document.getElementById('hiddenReceiptNo').value = data.receipt_no;
+                generateVoucherLayout(data.receipt_no);
+                showSuccessPopup(paidAmount);
+                
+                // Re-fetch dues immediately to lock the newly paid months
+                var currentStudentId = document.getElementById('student_id').value;
+                if (currentStudentId) {
+                    fetchExistingDues(currentStudentId);
+                }
+            } else {
+                alert("Error: " + (data.message || 'Failed to save'));
+            }
+        })
+        .catch(function(err) { 
+            console.error('Fetch Error:', err); 
+            alert("An error occurred while saving the fee. Check console for details.");
+        });
+    });
+
+    function showSuccessPopup(amount) {
+        document.getElementById('successPopupNote').innerHTML =
+            '<span class="amount-highlight">Rs. ' + amount + '</span> paid successfully';
+        var overlay = document.getElementById('successPopupOverlay');
+        overlay.classList.add('show');
+        clearTimeout(overlay._autoCloseTimer);
+        overlay._autoCloseTimer = setTimeout(closeSuccessPopup, 3000);
+    }
+
+    function closeSuccessPopup() {
+        var overlay = document.getElementById('successPopupOverlay');
+        overlay.classList.remove('show');
+        clearTimeout(overlay._autoCloseTimer);
+    }
+
+    function buildCopyHTML(title, recNo, sName, sClass, monthsStr, total, paid, due, payMode, admNo, paymentHistoryHTML) {
+        var today = new Date();
+        var issueDate = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        var timeStr = today.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        var dueDisplay = due > 0 ? '<span style="color:red;font-weight:bold;">Rs. ' + due + '</span>' : '<span style="color:green;font-weight:bold;">Rs. 0 (Cleared)</span>';
+        var payStatus = due > 0 ? 'PARTIAL' : 'FULL PAID';
+        var qrId = 'qr_' + Math.random().toString(36).substr(2, 8);
+        
+        return '<h3 style="text-align:center;margin:3px 0;font-size:15px;">AL NOOR PUBLIC SCHOOL</h3>' +
+        '<h5 style="text-align:center;margin:2px 0;color:#444;font-size:11px;">' + title.toUpperCase() + '</h5>' +
+        '<table><tr><td>Receipt No</td><td><b>' + recNo + '</b></td></tr>' +
+        '<tr><td>Date</td><td>' + issueDate + ' ' + timeStr + '</td></tr>' +
+        '<tr><td>Student</td><td>' + sName + '</td></tr>' +
+        '<tr><td>Class</td><td>' + sClass + '</td></tr>' +
+        '<tr><td>Adm No</td><td>' + admNo + '</td></tr>' +
+        '<tr><td>Months</td><td style="font-size:10px;"><b>' + (monthsStr || 'Due Payment') + '</b></td></tr>' +
+        '<tr><td>Mode</td><td><b>' + payMode + '</b></td></tr>' +
+        '<tr><td>Status</td><td><b>' + payStatus + '</b></td></tr></table><br>' +
+        '<table><tr><th>Description</th><th>Amount</th></tr>' +
+        '<tr style="background:#f0fff4;"><td><b>Paid Today</b></td><td><b style="color:#11998e;">Rs. ' + paid + '</b></td></tr>' +
+        '<tr style="background:#fff5f5;"><td><b>Remaining</b><td>' + dueDisplay + '</td></tr></table>' +
+        (paymentHistoryHTML ? '<br><div style="font-size:10px;text-align:left;"><b>History:</b>' + paymentHistoryHTML + '</div>' : '') +
+        '<div class="qr-center"><div id="' + qrId + '"></div></div>';
+    }
+
+    function generateVoucherLayout(receiptNum) {
+        var selectEl = document.getElementById('student_id');
+        var opt = selectEl.options[selectEl.selectedIndex];
+        var sName = opt.dataset.name, sClass = opt.dataset.class;
+        var admNo = opt.dataset.admission || studentAdmissionNo;
+        var total = parseFloat(document.getElementById('hiddenTotalAmount').value) || 0;
+        var paid = parseFloat(document.getElementById('hiddenPaidAmount').value) || 0;
+        var due = parseFloat(document.getElementById('hiddenDueAmount').value) || 0;
+        var payMode = document.getElementById('paymentMode').value;
+        var monthsStr = selectedMonths.length > 0 ? selectedMonths.join(', ') : 'Due Payment';
+        
+        var paymentHistoryHTML = '';
+        var today = new Date().toLocaleDateString('en-GB');
+        if (existingDues > 0) {
+            paymentHistoryHTML += '<div class="ph-item">Previous Due: Rs. ' + existingDues + '</div>';
+        }
+        paymentHistoryHTML += '<div class="ph-item">Paid (' + today + '): Rs. ' + paid + ' (' + payMode + ')</div>';
+        if (due > 0) {
+            paymentHistoryHTML += '<div class="ph-item" style="color:red;">Remaining: Rs. ' + due + '</div>';
+        } else {
+            paymentHistoryHTML += '<div class="ph-item" style="color:green;">All dues cleared!</div>';
+        }
+        
+        var copies = ['Student Copy', 'Office Copy', 'Bank Copy'];
+        copies.forEach(function(title, idx) {
+            var box = document.getElementById('c' + (idx + 1));
+            box.innerHTML = buildCopyHTML(title, receiptNum, sName, sClass, monthsStr, total, paid, due, payMode, admNo, paymentHistoryHTML);
+        });
+        
+        setTimeout(function() {
+            document.querySelectorAll('.copy [id^="qr_"]').forEach(function(el) {
+                if (!el.hasChildNodes()) {
+                    new QRCode(el, { text: receiptNum + '|' + sName + '|Paid:' + paid + '|Due:' + due, width: 70, height: 70 });
+                }
+            });
+        }, 200);
+        
+        document.getElementById('voucherOutputSection').classList.remove('d-none');
+        document.getElementById('voucherOutputSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadVoucherPDF() {
+        var element = document.getElementById('voucherPrintArea');
+        if (!element) { alert("Voucher area not found!"); return; }
+
+        var sName = document.getElementById('student_id').options[document.getElementById('student_id').selectedIndex].dataset.name || 'Student';
+
+        var btn = event.target;
+        var originalText = btn.innerHTML;
+        btn.innerHTML = "Generating PDF...";
+        btn.disabled = true;
+
+        var scrollX = window.scrollX, scrollY = window.scrollY;
+        window.scrollTo(0, 0);
+
+        var opt = {
+            margin: 5, filename: 'Fee_Voucher_' + sName + '.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, scrollX: 0, scrollY: 0, windowWidth: document.documentElement.scrollWidth, windowHeight: document.documentElement.scrollHeight },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+
+        setTimeout(function() {
+            html2pdf().set(opt).from(element).save().then(function() {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                window.scrollTo(scrollX, scrollY);
+            }).catch(function(err) {
+                console.error("PDF Error:", err);
+                alert("Failed to generate PDF. Check console for errors.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                window.scrollTo(scrollX, scrollY);
+            });
+        }, 100);
+    }
+
+    document.getElementById('student_id').addEventListener('change', function() {
+        var opt = this.options[this.selectedIndex];
+        if (this.value) {
+            monthlyFee = parseFloat(opt.dataset.fee) || 0;
+            studentAdmissionNo = opt.dataset.admission || '';
+            document.getElementById('displayName').textContent = opt.dataset.name;
+            document.getElementById('displayClass').textContent = 'Class: ' + opt.dataset.class;
+            document.getElementById('displayFee').textContent = monthlyFee;
+            document.getElementById('studentInfo').classList.remove('d-none');
+            fetchExistingDues(this.value);
+        } else {
+            document.getElementById('studentInfo').classList.add('d-none');
+            document.getElementById('payDueBox').style.display = 'none';
+            studentAdmissionNo = '';
+            existingDues = 0;
+            existingAdditionalChargesList = []; 
+            paidMonths = []; 
+            markPaidMonthsOnUI(); 
+            updateSummary();
+        }
+    });
+
+    function fetchExistingDues(studentId) {
+        fetch('/get_student_dues/' + studentId)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            existingDues = data.dues || 0;
+            existingAdditionalChargesList = data.additional_charges_list || []; 
+            paidMonths = data.paid_months || []; 
+            
+            if (existingDues > 0) {
+                document.getElementById('dueAmountDisplay').textContent = existingDues;
+                document.getElementById('payDueBox').style.display = 'block';
+                document.getElementById('displayDues').textContent = 'Pending Dues: Rs. ' + existingDues;
+                
+                // --- DYNAMIC LABEL LOGIC ---
+                let addChargesTotal = 0;
+                let reasons = [];
+                existingAdditionalChargesList.forEach(function(c) {
+                    addChargesTotal += c.amount;
+                    reasons.push(c.reason);
+                });
+                
+                let hasAddDues = addChargesTotal > 0;
+                // If total dues is greater than the sum of additional charges, the rest must be monthly fee
+                let hasMonthlyDues = existingDues > addChargesTotal; 
+                
+                let currentMonthName = months[currentMonthIndex]; // e.g., "July"
+                let labelHtml = "";
+                
+                if (hasMonthlyDues && hasAddDues) {
+                    labelHtml = currentMonthName + " dues + additional dues (" + reasons.join(', ') + ")";
+                } else if (hasMonthlyDues) {
+                    labelHtml = currentMonthName + " dues";
+                } else if (hasAddDues) {
+                    labelHtml = "additional dues (" + reasons.join(', ') + ")";
+                } else {
+                    labelHtml = "Outstanding Dues";
+                }
+                
+                document.getElementById('dueLabel').innerHTML = labelHtml;
+                // ---------------------------
+                
+            } else {
+                document.getElementById('payDueBox').style.display = 'none';
+                document.getElementById('displayDues').textContent = 'No pending dues';
+            }
+            
+            markPaidMonthsOnUI(); 
+            selectCurrentMonth(); 
+            updateSummary();
+        });
+    }
+
+    function markPaidMonthsOnUI() {
+        document.querySelectorAll('.month-check').forEach(function(cb) {
+            var label = cb.closest('.month-checkbox');
+            if (paidMonths.includes(cb.value)) {
+                label.classList.add('paid-month');
+                cb.checked = false; 
+                cb.disabled = true; // STRICTLY DISABLE
+            } else {
+                label.classList.remove('paid-month');
+                cb.disabled = false; // ENSURE UNPAID ARE CLICKABLE
+            }
+        });
+    }
+
+    function handleMonthChange(cb) {
+        if (cb.checked && paidMonths.includes(cb.value)) {
+            alert('The selected month (' + cb.value + ') was already charged for payment. Please select another month.');
+            cb.checked = false;
+        }
+        updateSummary();
+    }
+
+    function clearStudentPayments() {
+        var studentId = document.getElementById('student_id').value;
+        if (!studentId) { alert("Please select a student first."); return; }
+        
+        if (confirm("WARNING: This will permanently DELETE ALL fee payment history for this student from the database. Are you absolutely sure?")) {
+            fetch('/clear_student_payments/' + studentId, { method: 'POST' })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if(data.status === 'success') {
+                    alert(data.message);
+                    existingDues = 0;
+                    existingAdditionalChargesList = []; 
+                    paidMonths = []; 
+                    markPaidMonthsOnUI(); 
+                    document.getElementById('payDueBox').style.display = 'none';
+                    document.getElementById('displayDues').textContent = 'No pending dues';
+                    document.getElementById('paidAmount').value = 0;
+                    selectCurrentMonth(); 
+                    updateSummary();
+                    document.getElementById('voucherOutputSection').classList.add('d-none');
+                } else {
+                    alert("Error: " + (data.message || 'Failed to clear records'));
+                }
+            })
+            .catch(function(err) { console.error(err); });
+        }
+    }
+
+    function payFullDue() {
+        if (existingDues > 0) {
+            document.getElementById('paidAmount').value = existingDues;
+            updateSummary();
+        }
+    }
+
+    function selectAllMonths() { 
+        document.querySelectorAll('.month-check').forEach(function(cb) { 
+            if (!paidMonths.includes(cb.value) && !cb.disabled) { 
+                cb.checked = true; 
+            }
+        }); 
+        updateSummary(); 
+    }
+    
+    function deselectAllMonths() { 
+        document.querySelectorAll('.month-check').forEach(function(cb) { 
+            if (!cb.disabled) cb.checked = false; 
+        }); 
+        updateSummary(); 
+    }
+    
+    function selectCurrentMonth() { 
+        document.querySelectorAll('.month-check').forEach(function(cb, i) { 
+            if (i === currentMonthIndex) {
+                if (!paidMonths.includes(cb.value) && !cb.disabled) { 
+                    cb.checked = true; 
+                } else {
+                    cb.checked = false;
+                }
+            } else {
+                if (!cb.disabled) cb.checked = false;
+            }
+        }); 
+        updateSummary(); 
+    }
+
+    function updateSummary() {
+        selectedMonths = [];
+        document.querySelectorAll('.month-check:checked').forEach(function(cb) {
+            if (!paidMonths.includes(cb.value)) {
+                selectedMonths.push(cb.value);
+            }
+        });
+        
+        document.querySelectorAll('.month-check').forEach(function(cb) {
+            var label = cb.closest('.month-checkbox');
+            if (cb.checked) label.classList.add('checked'); else label.classList.remove('checked');
+        });
+        
+        var count = selectedMonths.length;
+        document.getElementById('selectedCount').textContent = count;
+        var badgesContainer = document.getElementById('selectedMonthsBadges');
+        badgesContainer.innerHTML = '';
+        if (count === 0) {
+            badgesContainer.innerHTML = '<span style="font-size:13px;color:var(--text-muted-light);">No months selected</span>';
+        } else {
+            selectedMonths.forEach(function(m) {
+                var badge = document.createElement('span');
+                badge.className = 'month-badge';
+                badge.textContent = m;
+                badgesContainer.appendChild(badge);
+            });
+        }
+        
+        var baseAmount = count * monthlyFee;
+        var totalPayable = Math.max(0, baseAmount + existingDues);
+        var paidAmount = parseFloat(document.getElementById('paidAmount').value) || 0;
+        var dueAmount = Math.max(0, totalPayable - paidAmount);
+        
+        document.getElementById('totalAmount').textContent = 'Rs. ' + totalPayable;
+        document.getElementById('paidAmountDisplay').textContent = 'Rs. ' + paidAmount;
+        document.getElementById('dueAmountSummary').textContent = 'Rs. ' + dueAmount;
+        
+        document.getElementById('selectedMonthsJson').value = JSON.stringify(selectedMonths);
+        document.getElementById('hiddenBaseAmount').value = baseAmount;
+        document.getElementById('hiddenTotalAmount').value = totalPayable;
+        document.getElementById('hiddenPaidAmount').value = paidAmount;
+        document.getElementById('hiddenDueAmount').value = dueAmount;
+        
+        var studentSelected = !!document.getElementById('student_id').value;
+        document.getElementById('submitBtn').disabled = !(studentSelected && paidAmount > 0);
+    }
+</script>
+
+{% endblock %}

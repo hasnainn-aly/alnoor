@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}School Management System{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========== LIGHT MODE (Default) ========== */
+        :root {
+            /* Professional Aqua Blue & Green Combination */
+            --primary-color: #0d9488; /* Teal / Aqua Blue */
+            --primary-dark: #0f766e;
+            --accent-color: #10b981; /* Light Green */
+            --accent-dark: #059669;
+            
+            --sidebar-bg: #1e293b; /* Professional Dark Slate */
+            --sidebar-hover: #334155;
+            --active-color: #10b981;
+            
+            /* Light mode variables */
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted-light: #64748b;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.08);
+            --table-header-bg: #f1f5f9;
+            --table-header-text: #1e293b;
+            --table-row-hover: #f8fafc;
+            --table-border: #e2e8f0;
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --navbar-bg: #ffffff;
+            --navbar-shadow: 0 1px 0 rgba(0,0,0,0.05);
+            --alert-success-bg: #f0fdf4;
+            --alert-danger-bg: #fef2f2;
+            --alert-warning-bg: #fffbeb;
+            --alert-info-bg: #f0fdfa;
+            
+            /* Dot pattern for active states */
+            --dot-pattern: radial-gradient(rgba(255, 255, 255, 0.18) 1.5px, transparent 1.5px);
+            --dot-size: 16px 16px;
+        }
+        
+        /* ========== DARK MODE ========== */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #283548;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e0;
+            --text-muted-light: #94a3b8;
+            --border-color: #334155;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.4);
+            --table-header-bg: #283548;
+            --table-header-text: #f1f5f9;
+            --table-row-hover: #283548;
+            --table-border: #334155;
+            --input-bg: #283548;
+            --input-border: #334155;
+            --navbar-bg: #1e293b;
+            --navbar-shadow: 0 1px 0 rgba(255,255,255,0.05);
+            --alert-success-bg: #052e16;
+            --alert-danger-bg: #450a0a;
+            --alert-warning-bg: #422006;
+            --alert-info-bg: #042f2e;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            height: 100vh;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--sidebar-bg);
+            color: #cbd5e0;
+            padding: 0;
+            z-index: 1000;
+            transition: transform 0.2s ease;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--primary-color); border-radius: 2px; }
+        
+        .sidebar-brand {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-brand .brand-icon {
+            width: 36px; height: 36px;
+            background: var(--primary-color);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: white; flex-shrink: 0;
+        }
+        
+        .sidebar-brand .brand-text { font-size: 16px; font-weight: 700; color: white; letter-spacing: 0.5px; }
+        .sidebar-brand .brand-text span { color: var(--accent-color); }
+        .sidebar-brand .brand-sub { font-size: 10px; color: #64748b; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+        
+        .sidebar-user {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex; align-items: center; gap: 12px;
+        }
+        
+        .sidebar-user .user-avatar {
+            width: 38px; height: 38px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 16px; color: white; flex-shrink: 0;
+        }
+        
+        .sidebar-user .user-info { flex: 1; min-width: 0; }
+        .sidebar-user .user-info .user-name { font-weight: 600; font-size: 14px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-user .user-info .user-role { font-size: 11px; color: #64748b; font-weight: 500; }
+        
+        .sidebar-nav { padding: 12px 8px; }
+        
+        .sidebar-nav .nav-label {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+            color: #64748b; padding: 12px 12px 6px 12px; font-weight: 600;
+        }
+        
+        /* Base Link Styling & Movement Transition */
+        .sidebar-nav a {
+            display: flex; align-items: center; gap: 12px;
+            color: #cbd5e0; text-decoration: none;
+            padding: 10px 12px; margin: 2px 0;
+            border-radius: 20px; /* Updated to 16px as requested */
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease; /* Added transform for movement */
+            font-size: 14px; font-weight: 500;
+        }
+        
+        .sidebar-nav a i { width: 18px; text-align: center; font-size: 15px; flex-shrink: 0; }
+        
+        /* Hover Movement & Style */
+        .sidebar-nav a:hover {
+            background: var(--sidebar-hover);
+            color: white;
+            transform: translateX(4px); /* Slides right on hover */
+        }
+        
+        /* Active State: Aqua Blue with White Dots & Movement */
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            background-image: var(--dot-pattern);
+            background-size: var(--dot-size);
+            color: white;
+            font-weight: 600;
+            transform: translateX(4px); /* Slides right when active */
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        }
+        
+        .sidebar-nav a .arrow { margin-left: auto; font-size: 10px; opacity: 0.5; transition: transform 0.2s ease; }
+        .sidebar-nav a.active .arrow { opacity: 1; transform: translateX(2px); }
+        
+        .sidebar-footer { padding: 12px 8px; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
+        
+        .sidebar-footer .logout-btn {
+            display: flex; align-items: center; gap: 12px;
+            color: #94a3b8; text-decoration: none;
+            padding: 10px 12px; border-radius: 16px;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            font-size: 14px; font-weight: 500;
+        }
+        
+        .sidebar-footer .logout-btn:hover { 
+            background: rgba(239, 68, 68, 0.1); 
+            color: #f87171; 
+            transform: translateX(4px); /* Slides right on hover */
+        }
+        .sidebar-footer .logout-btn i { width: 18px; text-align: center; }
+        
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            transition: margin 0.2s ease;
+        }
+        
+        /* ========== TOP NAVBAR ========== */
+        .top-navbar {
+            background: var(--navbar-bg);
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 999;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        
+        .top-navbar .page-title { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+        .top-navbar .page-title span { color: var(--primary-color); }
+        
+        .top-navbar .navbar-right { display: flex; align-items: center; gap: 16px; }
+        .top-navbar .navbar-right .nav-date { font-size: 13px; color: var(--text-muted-light); font-weight: 500; }
+        .top-navbar .navbar-right .nav-user { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--text-primary); }
+        .top-navbar .navbar-right .nav-user i { color: var(--primary-color); }
+        
+        /* ========== THEME TOGGLE ========== */
+        .theme-toggle {
+            background: var(--bg-tertiary); border: 1px solid var(--border-color);
+            border-radius: 20px; padding: 4px;
+            display: flex; align-items: center; gap: 2px;
+            cursor: pointer; position: relative;
+        }
+        
+        .theme-toggle .toggle-option {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; z-index: 1;
+        }
+        .theme-toggle .toggle-option.light { color: #d97706; }
+        .theme-toggle .toggle-option.dark { color: #64748b; }
+        
+        .theme-toggle .toggle-slider {
+            position: absolute; width: 28px; height: 28px;
+            background: var(--primary-color); border-radius: 50%;
+            left: 4px; transition: left 0.2s ease;
+        }
+        
+        [data-theme="dark"] .theme-toggle .toggle-slider { left: 34px; }
+        [data-theme="dark"] .theme-toggle .toggle-option.light { color: #64748b; }
+        [data-theme="dark"] .theme-toggle .toggle-option.dark { color: #fbbf24; }
+        
+        .sidebar-toggle {
+            display: none; background: none; border: none;
+            font-size: 20px; color: var(--text-primary); cursor: pointer; padding: 4px 8px;
+        }
+        .sidebar-toggle:hover { color: var(--primary-color); }
+        
+        .content-area { padding: 24px; }
+        
+        /* ========== SIDEBAR OVERLAY ========== */
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5); z-index: 999; opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .sidebar-overlay.active { display: block; opacity: 1; }
+        
+        /* ========== MOBILE BOTTOM NAV ========== */
+        .mobile-bottom-nav {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0;
+            background: var(--navbar-bg); border-top: 1px solid var(--border-color);
+            z-index: 998; padding: 6px 4px;
+        }
+        
+        .mobile-bottom-nav .nav-items { display: flex; justify-content: space-around; align-items: center; }
+        
+        .mobile-bottom-nav .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            color: var(--text-muted-light); text-decoration: none;
+            font-size: 10px; font-weight: 500; padding: 4px 8px;
+            min-width: 55px; text-align: center;
+            border-radius: 12px; transition: color 0.2s ease;
+        }
+        
+        .mobile-bottom-nav .nav-item i { font-size: 16px; }
+        .mobile-bottom-nav .nav-item.active { color: var(--primary-color); }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); width: 260px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .sidebar-toggle { display: block; }
+            .top-navbar { padding: 10px 16px; }
+            .top-navbar .page-title { font-size: 16px; }
+            .content-area { padding: 16px; padding-bottom: 70px; }
+            .mobile-bottom-nav { display: block; }
+        }
+        
+        @media (max-width: 576px) {
+            .top-navbar .navbar-right .nav-date { display: none; }
+            .top-navbar .navbar-right .nav-user span { display: none; }
+            .top-navbar .navbar-right { gap: 8px; }
+            .content-area { padding: 12px 8px 70px 8px; }
+        }
+        
+        /* ========== GLOBAL OVERRIDES ========== */
+        [data-theme="dark"] .card,
+        [data-theme="dark"] .table-container,
+        [data-theme="dark"] .search-box,
+        [data-theme="dark"] .quick-nav,
+        [data-theme="dark"] .class-selector,
+        [data-theme="dark"] .stats-summary {
+            background: var(--bg-secondary) !important;
+            border-color: var(--border-color) !important;
+        }
+        
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background: var(--input-bg); border-color: var(--input-border); color: var(--text-primary);
+        }
+        
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus {
+            background: var(--input-bg); color: var(--text-primary);
+        }
+        
+        [data-theme="dark"] .table-custom tbody tr:hover { background: var(--table-row-hover); }
+        [data-theme="dark"] .table-custom tbody td { border-bottom-color: var(--table-border); }
+        [data-theme="dark"] .text-muted { color: var(--text-muted-light) !important; }
+        
+        /* Alerts - Flat and Professional */
+        .alert-custom { border-radius: 8px; border-left: 4px solid; padding: 12px 16px; }
+        .alert-custom.alert-success { border-left-color: var(--accent-color); background: var(--alert-success-bg); color: var(--accent-dark); }
+        .alert-custom.alert-danger { border-left-color: #ef4444; background: var(--alert-danger-bg); color: #b91c1c; }
+        .alert-custom.alert-warning { border-left-color: #f59e0b; background: var(--alert-warning-bg); color: #b45309; }
+        .alert-custom.alert-info { border-left-color: var(--primary-color); background: var(--alert-info-bg); color: var(--primary-dark); }
+    </style>
+</head>
+<body>
+    
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div>
+                <div class="brand-text">AL-<span>NOOR</span></div>
+                <div class="brand-sub">School System</div>
+            </div>
+        </div>
+        
+        <div class="sidebar-user">
+            <div class="user-avatar"><i class="fas fa-user"></i></div>
+            <div class="user-info">
+                <div class="user-name">{{ session.get('username', 'Administrator') }}</div>
+                <div class="user-role"><i class="fas fa-shield-alt me-1" style="font-size: 9px;"></i> Admin</div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main Menu</div>
+            <a href="/"><i class="fas fa-th-large"></i> Dashboard <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/add_student"><i class="fas fa-user-plus"></i> Add Student <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/attendance"><i class="fas fa-clipboard-check"></i> Attendance <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/tuition_corner"><i class="fas fa-chalkboard"></i> Tuition Corner <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            
+            <div class="nav-label" style="margin-top: 12px;">Finance</div>
+            <a href="/fee"><i class="fas fa-hand-holding-usd"></i> Collect Fee <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/fee_submitted"><i class="fas fa-receipt"></i> Fee Submitted Rec <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/payments"><i class="fas fa-history"></i> Payment History <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            
+            <div class="nav-label" style="margin-top: 12px;">Staff</div>
+            <a href="/teachers"><i class="fas fa-chalkboard-teacher"></i> Manage Staff <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/pay_salary"><i class="fas fa-money-bill-wave"></i> Pay Salary <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            <a href="/salary_history"><i class="fas fa-file-invoice-dollar"></i> Salary History <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+            
+            <div class="nav-label" style="margin-top: 12px;">System</div>
+            <a href="/settings"><i class="fas fa-cog"></i> Settings <span class="arrow"><i class="fas fa-chevron-right"></i></span></a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <nav class="top-navbar">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <span class="page-title">{% block page_title %}<span>Dashboard</span>{% endblock %}</span>
+            </div>
+            <div class="navbar-right">
+                <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                    <div class="toggle-option light"><i class="fas fa-sun"></i></div>
+                    <div class="toggle-option dark"><i class="fas fa-moon"></i></div>
+                    <div class="toggle-slider"></div>
+                </div>
+                
+                <span class="nav-date">
+                    <i class="far fa-calendar-alt me-1"></i>
+                    {{ now.strftime('%a, %d %b %Y') if now else '' }}
+                </span>
+                <span class="nav-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ session.get('username', 'Admin') }}</span>
+                </span>
+            </div>
+        </nav>
+        
+        <div class="content-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-custom alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="fas 
+                                {% if category == 'success' %}fa-check-circle
+                                {% elif category == 'danger' %}fa-exclamation-circle
+                                {% elif category == 'warning' %}fa-exclamation-triangle
+                                {% else %}fa-info-circle{% endif %} 
+                                me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+        <div class="mobile-bottom-nav" id="mobileBottomNav">
+        <div class="nav-items">
+            <a href="/" class="nav-item active"><i class="fas fa-th-large"></i><span>Home</span></a>
+            <a href="/fee_submitted" class="nav-item"><i class="fas fa-receipt"></i><span>Fee Submit.</span></a>
+            <a href="/tuition_corner" class="nav-item"><i class="fas fa-chalkboard"></i><span>Tuition</span></a>
+            <a href="/fee" class="nav-item"><i class="fas fa-hand-holding-usd"></i><span>Fee</span></a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        });
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+        
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+        
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSidebar(); });
+        window.addEventListener('resize', function() { if (window.innerWidth > 992) closeSidebar(); });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            
+            document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach(item => {
+                item.classList.remove('active');
+                const href = item.getAttribute('href');
+                if (currentPath === href || (href !== '/' && currentPath.startsWith(href))) item.classList.add('active');
+            });
+            
+            document.querySelectorAll('.sidebar-nav a').forEach(link => {
+                link.classList.remove('active');
+                const href = link.getAttribute('href');
+                if (currentPath === href || (href !== '/' && currentPath.startsWith(href))) link.classList.add('active');
+            });
+        });
+    </script>
+    
+</body>
+</html>
